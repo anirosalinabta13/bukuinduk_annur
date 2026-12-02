@@ -53,7 +53,7 @@ const App = (function () {
       window.addEventListener('hashchange', function () { A.rute(); });
       ikatTopbar();
       if (!API.urlSiap()) {
-        return A.keMasuk('Aplikasi belum dikonfigurasi: isi GAS_URL di js/config.js dengan URL Web App Apps Script (berakhiran /exec).', 'galat', true);
+        return A.keMasuk('Aplikasi belum dikonfigurasi. ' + API.cekUrl(), 'galat', true);
       }
       if (API.adaSesi()) await A.muatBoot();
       else A.keMasuk();

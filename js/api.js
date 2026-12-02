@@ -8,17 +8,31 @@ const API = (function () {
   const KUNCI_PROFIL = 'bi_profil';
   let token = localStorage.getItem(KUNCI_TOKEN) || '';
 
-  function urlSiap() {
-    const u = (window.APP_CONFIG && APP_CONFIG.GAS_URL) || '';
-    return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(u) && u.indexOf('ISI_ID_DEPLOYMENT') < 0;
+  /** URL dari config.js, dibersihkan dari spasi/baris baru yang ikut tersalin. */
+  function gasUrl() {
+    return String((window.APP_CONFIG && window.APP_CONFIG.GAS_URL) || '').replace(/\s+/g, '');
   }
+
+  /** '' bila siap; selain itu alasan yang bisa ditampilkan ke operator. */
+  function cekUrl() {
+    const u = gasUrl();
+    if (!window.APP_CONFIG) return 'File js/config.js tidak termuat (periksa apakah file itu ada di folder js di GitHub).';
+    if (!u || u.indexOf('ISI_ID_DEPLOYMENT') >= 0) return 'GAS_URL di js/config.js masih kosong/contoh. Yang terbaca: "' + u + '"';
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) {
+      return 'GAS_URL tidak dikenali. Harus diawali https://script.google.com/ dan diakhiri /exec. Yang terbaca: "' + u + '"' +
+        (/\/dev$/.test(u) ? ' — ini URL uji (/dev), gunakan URL Aplikasi web dari Deployment (berakhiran /exec).' : '') +
+        (/\/edit/.test(u) ? ' — ini alamat editor, bukan URL Aplikasi web.' : '');
+    }
+    return '';
+  }
+  function urlSiap() { return !cekUrl(); }
 
   async function call(action, data, opsi) {
     opsi = opsi || {};
-    if (!urlSiap()) throw new Error('URL Apps Script belum diisi di js/config.js.');
+    if (!urlSiap()) throw new Error(cekUrl());
     let res;
     try {
-      res = await fetch(APP_CONFIG.GAS_URL, {
+      res = await fetch(gasUrl(), {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: action, token: token, data: data || {} }),
@@ -102,5 +116,5 @@ const API = (function () {
     hapusSesi();
   }
 
-  return { call: call, ambil: ambil, kirim: kirim, adaSesi: adaSesi, hapusSesi: hapusSesi, urlSiap: urlSiap, siapkanTombolGoogle: siapkanTombolGoogle, keluar: keluar };
+  return { call: call, ambil: ambil, kirim: kirim, adaSesi: adaSesi, hapusSesi: hapusSesi, urlSiap: urlSiap, cekUrl: cekUrl, siapkanTombolGoogle: siapkanTombolGoogle, keluar: keluar };
 })();
