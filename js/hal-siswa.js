@@ -473,10 +473,11 @@
   }
   window.HalImport = halImport;
 
-  App.daftar('siswa', { judul: 'Daftar Siswa', peran: App.YUA, render: renderDaftar });
-  App.daftar('siswa/tambah', { judul: 'Tambah Siswa', peran: App.YU, render: renderForm });
-  App.daftar('siswa/ubah', { judul: 'Ubah Siswa', peran: App.YU, render: function (el, p) { return renderForm(el, [String(p[0] || '').split('?')[0]]); } });
-  App.daftar('siswa/detail', { judul: 'Detail Siswa', peran: App.YUA, render: renderDetail });
-  App.daftar('siswa/import', { judul: 'Import Siswa', peran: App.YU, render: halImport('siswa') });
-  App.daftar('siswa/mutasi', { judul: 'Mutasi', peran: App.YU, render: renderMutasi });
+  const mSiswa = function (p) { return p[0] ? [['siswa.get', { siswa_id: p[0] }]] : []; };
+  App.daftar('siswa', { judul: 'Daftar Siswa', peran: App.YUA, render: renderDaftar, muat: function () { return [['siswa.list', {}]]; } });
+  App.daftar('siswa/tambah', { judul: 'Tambah Siswa', peran: App.YU, render: renderForm, diam: false });
+  App.daftar('siswa/ubah', { judul: 'Ubah Siswa', peran: App.YU, render: renderForm, muat: mSiswa, diam: false });
+  App.daftar('siswa/detail', { judul: 'Detail Siswa', peran: App.YUA, render: renderDetail, muat: mSiswa });
+  App.daftar('siswa/import', { judul: 'Import Siswa', peran: App.YU, render: halImport('siswa'), diam: false });
+  App.daftar('siswa/mutasi', { judul: 'Mutasi', peran: App.YU, render: renderMutasi, muat: function () { return [['mutasi.list', {}]]; } });
 })();

@@ -17,7 +17,6 @@ const App = (function () {
 
   const halaman = {};
   let renderKe = 0;
-  let pengatur = null;
 
   const A = {
     boot: null, profil: null,
@@ -45,23 +44,62 @@ const App = (function () {
     namaKelas: function (id) { const k = (A.boot.kelas || []).find(function (x) { return x.kelas_id === id; }); return k ? k.nama_kelas : '-'; },
     taAktif: function () { return A.boot.pengaturan.TA_AKTIF; },
     namaTa: function (id) { const t = (A.boot.ta || []).find(function (x) { return x.ta_id === id; }); return t ? t.nama : '-'; },
-    segarkanKelas: async function () { A.boot.kelas = await API.ambil('kelas.list', {}); },
-    segarkanBoot: async function () { A.boot = await API.ambil('boot'); A.profil = A.boot.profil; isiKonteks(); },
+    /** Boot dari lapisan Data: 0 panggilan bila baru saja dibawa pulang oleh simpan/login. */
+    segarkanBoot: async function () { A.terapkanBoot(await API.ambil('boot')); },
+    segarkanKelas: function () { return A.segarkanBoot(); },
+
+    terapkanBoot: function (b) {
+      if (!b) return;
+      const lama = A.boot;
+      A.boot = b; A.profil = b.profil;
+      Data.uid = b.profil.email;
+      try { sessionStorage.setItem('boot_' + b.profil.email, JSON.stringify(b)); } catch (e) { /* abaikan */ }
+      if (b.profil_guru) Data.isi('profil.get', {}, b.profil_guru);
+      if (!A.state.ta_id || !(b.ta || []).some(function (t) { return t.ta_id === A.state.ta_id; })) A.state.ta_id = b.pengaturan.TA_AKTIF;
+      if (A.peran() === 'unit') A.state.unit_id = A.profil.unit_id;
+      if (!UI.$('#layar-app').hidden || lama) bangunKerangka();
+      setNotif(b.notif_baru);
+    },
+
+    /** Setelah TULIS: bila boot ikut dibawa pulang, terapkan tanpa panggilan tambahan. */
+    bootDariCache: function () {
+      const b = Data.lihat('boot', {});
+      if (b && b !== A.boot) A.terapkanBoot(b);
+    },
+
+    /** Data halaman yang sedang dibuka (dipakai _sesudah & prefetch). */
+    muatSaatIni: function () {
+      const r = ruteDari(location.hash);
+      return r.h && r.h.muat ? r.h.muat(r.param) : [];
+    },
 
     // ---------- Alur utama ----------
     mulai: async function () {
       window.addEventListener('hashchange', function () { A.rute(); });
       ikatTopbar();
+      ikatPrefetchNiat();
       if (!API.urlSiap()) {
         return A.keMasuk('Aplikasi belum dikonfigurasi. ' + API.cekUrl(), 'galat', true);
       }
-      if (API.adaSesi()) await A.muatBoot();
-      else A.keMasuk();
+      if (!API.adaSesi()) return A.keMasuk();
+      // F5 tanpa menunggu: gambar dari boot & cache tersimpan, lalu segarkan diam-diam
+      const email = API.profilTersimpan().email || '';
+      Data.uid = email;
+      let bootLama = null;
+      try { bootLama = JSON.parse(sessionStorage.getItem('boot_' + email) || 'null'); } catch (e) { bootLama = null; }
+      if (bootLama && bootLama.profil && bootLama.profil.email === email) {
+        Data.pulihkanSesi();
+        if (!Data.lihat('boot', {})) Data.isi('boot', {}, bootLama);
+        tampilkanApp(bootLama);
+        API.ambil('boot').catch(function () { });          // basi → disegarkan di latar; berubah → segarkanDiam()
+        return;
+      }
+      await A.muatBoot();
     },
 
     keMasuk: async function (pesan, jenis, tanpaTombol) {
       A.boot = null; A.profil = null;
-      if (pengatur) { clearInterval(pengatur); pengatur = null; }
+      hentikanPolling();
       document.body.classList.remove('mode-guru');
       UI.$('#layar-muat').hidden = true;
       UI.$('#layar-app').hidden = true;
@@ -69,11 +107,12 @@ const App = (function () {
       UI.$('#modal-wadah').innerHTML = '';
       tampilPesanMasuk(pesan, jenis || 'galat');
       if (tanpaTombol) return;
+      API.hangatkan('masuk');                              // bangunkan server selagi pengguna memilih akun
       const elTombol = UI.$('#tombol-google');
       elTombol.innerHTML = '<div class="pemutar"></div>';
       try {
         const cfg = await API.siapkanTombolGoogle(elTombol, function () { tampilPesanMasuk('Berhasil masuk, memuat data…', 'info'); A.muatBoot(); },
-          function (e) { tampilPesanMasuk(e.message, 'galat'); });
+          function (e) { tampilPesanMasuk(e.message, 'galat'); }, [['dashboard.get', { ta_id: '', unit_id: '' }]]);
         if (cfg.namaYayasan) UI.$('#masuk-yayasan').textContent = cfg.namaYayasan;
       } catch (e) {
         elTombol.innerHTML = '';
@@ -84,21 +123,10 @@ const App = (function () {
     muatBoot: async function () {
       UI.$('#layar-masuk').hidden = true;
       UI.$('#layar-muat').hidden = false;
-      try {
-        A.boot = await API.ambil('boot');
-      } catch (e) {
-        if (e.kode !== 'AUTH') A.keMasuk(e.message, 'galat');
-        return;
-      }
-      A.profil = A.boot.profil;
-      A.state.ta_id = A.boot.pengaturan.TA_AKTIF;
-      A.state.unit_id = A.peran() === 'unit' ? A.profil.unit_id : '';
-      bangunKerangka();
-      UI.$('#layar-muat').hidden = true;
-      UI.$('#layar-app').hidden = false;
-      setNotif(A.boot.notif_baru);
-      pengatur = setInterval(cekNotif, 180000);
-      A.rute();
+      let b;
+      try { b = await API.ambil('boot'); }
+      catch (e) { if (e.kode !== 'AUTH') A.keMasuk(e.message, 'galat'); return; }
+      tampilkanApp(b);
     },
 
     keluar: async function () {
@@ -107,36 +135,68 @@ const App = (function () {
       A.keMasuk('Anda sudah keluar.', 'info');
     },
 
-    rute: async function () {
+    /**
+     * Router. diam=true: penyegaran latar (tanpa skeleton, posisi gulir & filter tetap).
+     * Semua data halaman (h.muat) dikirim bersamaan → digabung jadi 1 'batch'.
+     * Halaman dirakit di elemen terpisah lalu ditukar sekali; skeleton hanya bila > 90 ms.
+     */
+    rute: async function (diam) {
       if (!A.boot) return;
-      const bawaan = A.peran() === 'guru' ? 'profil' : 'beranda';
-      const hash = location.hash.replace(/^#\/?/, '') || bawaan;
-      const bag = hash.split('/');
-      let kunci = bag[0], param = bag.slice(1);
-      if (bag.length > 1 && halaman[bag[0] + '/' + bag[1]]) { kunci = bag[0] + '/' + bag[1]; param = bag.slice(2); }
-      let h = halaman[kunci];
+      const r = ruteDari(location.hash);
+      let h = r.h;
       if (!h || (h.peran && h.peran.indexOf(A.peran()) < 0)) {
-        if (hash !== bawaan) { location.hash = '#/' + bawaan; return; }
+        if (r.hash !== r.bawaan) { location.hash = '#/' + r.bawaan; return; }
         h = null;
       }
-      tandaiMenu(kunci);
-      UI.$('#sidebar').classList.remove('buka'); UI.$('#tirai').hidden = true;
-      UI.$('#panel-notif').hidden = true;
       const konten = UI.$('#konten');
+      if (!diam) {
+        simpanFilter(halamanAktif, konten);
+        tandaiMenu(r.kunci);
+        UI.$('#sidebar').classList.remove('buka'); UI.$('#tirai').hidden = true;
+        UI.$('#panel-notif').hidden = true;
+      }
+      const filterDiam = diam ? bacaFilter(konten) : null;
+      const gulir = window.scrollY;
       const ke = ++renderKe;
+      halamanAktif = r.kunci;
       if (!h) { konten.innerHTML = '<div class="kartu"><div class="kosong">Halaman tidak tersedia untuk peran Anda.</div></div>'; return; }
       UI.$('#judul-hal').textContent = typeof h.judul === 'function' ? h.judul() : h.judul;
       document.title = UI.$('#judul-hal').textContent + ' — Buku Induk An-Nur';
-      UI.skeleton(konten);
-      window.scrollTo(0, 0);
+      Data.mulaiHalaman();
+      (h.muat ? h.muat(r.param) : []).forEach(function (x) { API.ambil(x[0], x[1]).catch(function () { }); });
+      const wadah = document.createElement('div');
+      wadah.className = 'isi-hal';
+      const kerangka = diam ? null : setTimeout(function () { if (ke === renderKe) UI.skeleton(konten); }, 90);
       try {
-        await h.render(konten, param, { aktif: function () { return ke === renderKe; } });
-      } catch (e) {
+        await h.render(wadah, r.param, { aktif: function () { return ke === renderKe; } });
+        clearTimeout(kerangka);
         if (ke !== renderKe) return;
-        if (e.kode === 'AUTH') return;
+        konten.replaceChildren(wadah);
+        terapkanFilter(konten, diam ? filterDiam : filterTersimpan[r.kunci]);
+        window.scrollTo(0, diam ? gulir : 0);
+      } catch (e) {
+        clearTimeout(kerangka);
+        if (ke !== renderKe || e.kode === 'AUTH') return;
+        if (diam) return;
         konten.innerHTML = '<div class="kartu"><div class="kartu-isi"><div class="peringatan merah">' + UI.esc(e.message) + '</div>' +
           '<button class="btn" onclick="App.rute()">Coba lagi</button></div></div>';
       }
+    },
+
+    /** Dipanggil lapisan Data bila penyegaran latar membawa data berbeda untuk halaman ini. */
+    segarkanDiam: function () {
+      clearTimeout(tundaDiam);
+      tundaDiam = setTimeout(function () {
+        if (!A.boot) return;
+        const b = Data.lihat('boot', {});
+        if (b && Data.hash(b) !== Data.hash(A.boot)) A.terapkanBoot(b);
+        const r = ruteDari(location.hash);
+        if (!r.h || r.h.diam === false) return;                                  // halaman formulir: jangan diganggu
+        if (UI.$('#modal-wadah').children.length) return;                       // ada jendela terbuka
+        const fokus = document.activeElement;
+        if (fokus && fokus.closest && fokus.closest('#konten') && /INPUT|TEXTAREA/.test(fokus.tagName) && fokus.type !== 'search') return;
+        A.rute(true);
+      }, 120);
     },
 
     ke: function (hash) { if (location.hash === hash) A.rute(); else location.hash = hash; },
@@ -155,6 +215,92 @@ const App = (function () {
       return '';
     }
   };
+
+  let halamanAktif = '';
+  let tundaDiam = null;
+  const filterTersimpan = {};
+
+  function ruteDari(hashMentah) {
+    const bawaan = A.peran() === 'guru' ? 'profil' : 'beranda';
+    const hash = String(hashMentah || '').replace(/^#\/?/, '') || bawaan;
+    const bag = hash.split('/');
+    let kunci = bag[0], param = bag.slice(1);
+    if (bag.length > 1 && halaman[bag[0] + '/' + bag[1]]) { kunci = bag[0] + '/' + bag[1]; param = bag.slice(2); }
+    param = param.map(function (x) { return String(x).split('?')[0]; });
+    return { hash: hash, bawaan: bawaan, kunci: kunci, param: param, h: halaman[kunci] || null };
+  }
+
+  /** Nilai filter (kolom di .saring) dibaca/dikembalikan agar kembali ke menu & penyegaran latar tidak mereset filter. */
+  function bacaFilter(konten) {
+    return UI.$$('.saring [id]', konten).map(function (i) { return [i.id, i.type === 'checkbox' ? i.checked : i.value]; });
+  }
+  function simpanFilter(kunci, konten) { if (kunci) filterTersimpan[kunci] = bacaFilter(konten); }
+  function terapkanFilter(konten, daftar) {
+    (daftar || []).forEach(function (x) {
+      const i = UI.$('#' + x[0], konten);
+      if (!i) return;
+      const sekarang = i.type === 'checkbox' ? i.checked : i.value;
+      if (sekarang === x[1]) return;
+      if (i.type === 'checkbox') i.checked = x[1]; else i.value = x[1];
+      i.dispatchEvent(new Event('change', { bubbles: true }));
+      i.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+
+  function tampilkanApp(b) {
+    A.state.ta_id = '';
+    A.terapkanBoot(b);
+    A.state.unit_id = A.peran() === 'unit' ? A.profil.unit_id : (A.state.unit_id || '');
+    bangunKerangka();
+    UI.$('#layar-masuk').hidden = true;
+    UI.$('#layar-muat').hidden = true;
+    UI.$('#layar-app').hidden = false;
+    mulaiPolling();
+    A.rute();
+    prefetchPeran();
+  }
+
+  /** Prefetch saat browser senggang: data 5 menu teratas milik peran. */
+  function prefetchPeran() {
+    const daftar = [];
+    UI.$$('#menu a').slice(0, 6).forEach(function (a) {
+      const r = ruteDari(a.getAttribute('href'));
+      if (r.h && r.h.muat && (!r.h.peran || r.h.peran.indexOf(A.peran()) >= 0)) Array.prototype.push.apply(daftar, r.h.muat([]));
+    });
+    Data.prefetch(daftar);
+  }
+
+  /** Prefetch niat: kursor masuk / jari menyentuh / fokus pada tautan menu → ambil segera. */
+  function ikatPrefetchNiat() {
+    const terakhir = {};
+    ['mouseover', 'touchstart', 'focusin'].forEach(function (ev) {
+      document.addEventListener(ev, function (e) {
+        if (!A.boot) return;
+        const a = e.target.closest && e.target.closest('a[href^="#/"]');
+        if (!a) return;
+        const href = a.getAttribute('href');
+        if (Date.now() - (terakhir[href] || 0) < 30000) return;
+        terakhir[href] = Date.now();
+        const r = ruteDari(href);
+        if (r.h && r.h.muat && (!r.h.peran || r.h.peran.indexOf(A.peran()) >= 0)) Data.prefetch(r.h.muat(r.param), true);
+      }, { passive: true });
+    });
+  }
+
+  // ---------- Polling adaptif: hanya saat tab terlihat; 60 dtk aktif, 180 dtk bila diam > 2 menit ----------
+  let pollTimer = null, aktifTerakhir = Date.now();
+  ['mousemove', 'keydown', 'touchstart', 'scroll'].forEach(function (ev) { document.addEventListener(ev, function () { aktifTerakhir = Date.now(); }, { passive: true }); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && A.boot) { cekNotif(); jadwalPolling(); } });
+  function jadwalPolling() {
+    clearTimeout(pollTimer);
+    if (!A.boot) return;
+    pollTimer = setTimeout(function () {
+      if (document.visibilityState === 'visible') cekNotif();
+      jadwalPolling();
+    }, Date.now() - aktifTerakhir > 120000 ? 180000 : 60000);
+  }
+  function mulaiPolling() { jadwalPolling(); }
+  function hentikanPolling() { clearTimeout(pollTimer); pollTimer = null; }
 
   function tampilPesanMasuk(pesan, jenis) {
     const p = UI.$('#pesan-masuk');
@@ -183,6 +329,7 @@ const App = (function () {
     });
     UI.$('#menu').innerHTML = h;
     isiKonteks();
+    tandaiMenu(halamanAktif);
     // Footer status periode BAP
     const per = b.periode;
     UI.$('#footer-bap').innerHTML = per
@@ -229,7 +376,7 @@ const App = (function () {
       isi: '<dl class="detail"><dt>Nama</dt><dd>' + UI.esc(p.nama) + '</dd><dt>Email</dt><dd>' + UI.esc(p.email) + '</dd><dt>Peran</dt><dd>' + UI.esc(p.label_peran) +
         (p.unit_id ? ' · ' + UI.esc(A.namaUnit(p.unit_id)) : '') + '</dd></dl><p class="muted kecil mt">Sesi berlaku 12 jam. Gunakan "Keluar dari semua perangkat" bila Anda lupa keluar di komputer lain.</p>',
       tombol: [
-        { label: 'Keluar dari semua perangkat', kelas: 'btn-bahaya', klik: async function () { await API.kirim('auth.keluarSemua'); await A.keluar(); } },
+        { label: 'Keluar dari semua perangkat', kelas: 'btn-bahaya', klik: async function () { await API.kirim('auth.keluarSemua', {}, { sesudah: [] }); await A.keluar(); } },
         { label: 'Tutup' }
       ]
     });
@@ -241,7 +388,7 @@ const App = (function () {
   }
 
   async function cekNotif() {
-    try { const l = await API.ambil('notif.list'); setNotif(l.filter(function (x) { return !x.dibaca; }).length); } catch (e) { /* abaikan */ }
+    try { const l = (await API.call('notif.list', {}, { diam: true })).data; setNotif(l.filter(function (x) { return !x.dibaca; }).length); } catch (e) { /* abaikan */ }
   }
 
   async function bukaNotif() {

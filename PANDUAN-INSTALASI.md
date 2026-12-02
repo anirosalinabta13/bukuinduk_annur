@@ -90,9 +90,9 @@ Kerjakan dengan akun pemilik sistem. Anda perlu tahu **username GitHub** yang ak
    - **Authorized JavaScript origins** → Add URI: `https://USERNAME.github.io` (ganti USERNAME, **tanpa** garis miring dan tanpa nama repo di belakangnya)
    - Authorized redirect URIs: biarkan kosong.
    - Klik **Create**, lalu salin **Client ID** (berakhiran `.apps.googleusercontent.com`).
-5. Kembali ke editor Apps Script, buka `Setup.gs`, cari fungsi `jalankanSetClientId`, ganti `ISI_CLIENT_ID_DI_SINI.apps.googleusercontent.com` dengan Client ID Anda. Pilih fungsi **`jalankanSetClientId`** → **▶ Jalankan**.
+5. Kembali ke editor Apps Script, buka `Setup.gs`, tempel Client ID di `PENGATURAN_AWAL.GOOGLE_CLIENT_ID` (di antara tanda kutip), simpan, lalu pilih fungsi **`jalankanSetClientId`** → **▶ Jalankan**.
 
-✅ Berhasil bila log menampilkan `✅ GOOGLE_CLIENT_ID disimpan.` Tidak perlu deploy ulang.
+✅ Berhasil bila log menampilkan `✅ GOOGLE_CLIENT_ID disimpan: ...` berisi Client ID Anda. Tidak perlu deploy ulang. Untuk mengecek kapan saja, jalankan `cekClientId`.
 
 > Client ID bukan rahasia (memang dikirim ke browser), tetapi tetap disimpan di Script Properties agar tidak ada ID yang tertulis di kode.
 
@@ -194,12 +194,35 @@ Tunggu 1–2 menit. Bila halaman masih versi lama, tekan **Ctrl+Shift+R**.
 
 ---
 
+## Pembaruan v2.1 — mode cepat (turbo)
+
+Versi 2.1 menambahkan cache di server dan di browser. Berpindah menu yang sudah pernah dibuka kini tampil seketika, login cukup satu panggilan ke server, dan setelah menyimpan, data terbaru langsung ikut dibawa pulang.
+
+**Cara memasang (bila sudah memakai v2.0):**
+1. Di editor Apps Script, ganti seluruh isi `Kode.gs`, `Data.gs`, `Laporan.gs`, `Setup.gs`, dan `appsscript.json` dengan versi baru. Simpan.
+2. Jalankan **`setupAppEnvironment`** sekali lagi. Google akan meminta izin baru (**mengelola pemicu**). Klik **Izinkan**. Log harus menampilkan `✅ Pemicu pemanas cache aktif`. Data dan rahasia tidak berubah.
+3. **Terapkan → Kelola deployment → ✏️ → Versi: Versi baru → Terapkan.** URL `/exec` tetap sama.
+4. Frontend: timpa isi folder `buku-induk-annur` dengan isi ZIP baru (**kecuali `js/config.js` milik Anda**), lalu `git add .` → `git commit -m "v2.1 mode cepat"` → `git push`.
+
+**Yang perlu diketahui operator:**
+
+| Hal | Penjelasan |
+|---|---|
+| Perubahan oleh operator lain | Terlihat paling lambat ± 30 detik. Perubahan Anda sendiri selalu langsung terlihat |
+| Edit langsung di Google Sheets | Baru terlihat di aplikasi setelah ≤ 1 jam. Agar langsung terlihat, jalankan fungsi **`bersihkanCache`** dari editor Apps Script |
+| Pemicu "pemanas" tiap 1 menit | Menjaga cache server tetap siap. Memakai ± 20–30 menit kuota pemicu per hari (batas akun gratis ± 90 menit). Untuk mematikan: ⚙️ Setelan proyek → Properti skrip → tambah `KEEP_WARM` = `off` |
+| Data di browser | Disimpan hanya selama tab terbuka (sessionStorage) dan dihapus saat **Keluar** |
+| "Server sedang sibuk" | Kini dicoba ulang otomatis; pesan ini jarang terlihat |
+
+---
+
 ## Pemeliharaan & pemulihan
 
 | Keadaan | Yang dilakukan |
 |---|---|
 | Admin yayasan terkunci / lupa akun | Di editor Apps Script, buka `Setup.gs`, ganti email di fungsi `jalankanTambahAdmin`, lalu jalankan fungsi itu |
 | Cek kelengkapan instalasi | Jalankan `cekInstalasi` dan baca log |
+| Data yang diedit langsung di Sheets belum muncul | Jalankan `bersihkanCache` |
 | Ingin memulihkan data sebelum kenaikan/kelulusan | Buka folder **Cadangan** di Drive. Setiap proses kenaikan/kelulusan membuat salinan spreadsheet otomatis |
 | Akun operator hilang/dicuri | Pengaturan → Pengguna → Nonaktifkan. Akses langsung tertutup pada permintaan berikutnya |
 | Lupa keluar di komputer lain | Klik nama Anda di pojok kanan atas → **Keluar dari semua perangkat** |
@@ -218,6 +241,7 @@ Tunggu 1–2 menit. Bila halaman masih versi lama, tekan **Ctrl+Shift+R**.
 |---|---|
 | Halaman masuk: "Aplikasi belum dikonfigurasi: isi GAS_URL…" | `js/config.js` belum diisi. Isi URL `/exec`, lalu `git add .` → `git commit -m "isi config"` → `git push` |
 | Tombol Google tidak muncul / "Google Client ID belum diatur" | Tahap B5 belum dijalankan |
+| `Error 401: invalid_client` / "The OAuth client was not found" | Client ID yang tersimpan salah. Jalankan `cekClientId`, bandingkan dengan Cloud Console, lalu ulangi B5. Client ID yang baru dibuat bisa butuh 5–30 menit untuk aktif |
 | Tombol Google muncul tetapi muncul galat `origin_mismatch` | *Authorized JavaScript origin* di Tahap B4 harus persis `https://USERNAME.github.io` (tanpa `/` dan tanpa nama repo) |
 | "Email … belum terdaftar" | Tambahkan di Pengaturan → Pengguna, atau untuk guru: pastikan email Google di data guru benar dan guru terdaftar di unit |
 | "Respons server tidak dapat dibaca" | Deployment belum diatur "Siapa saja", atau URL di `config.js` salah. Ulangi Tahap A5 |

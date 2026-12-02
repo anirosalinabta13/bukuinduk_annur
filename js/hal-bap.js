@@ -50,14 +50,16 @@
 
   // ================= DAFTAR BAP (Verval / BAP Unit Saya) =================
   async function renderBap(el, param) {
-    const periodeList = await API.ambil('bap.periodeList');
+    const hasil = await Promise.all([API.ambil('bap.periodeList'), API.ambil('bap.list', { periode_id: param[0] || '' })]);
+    const periodeList = hasil[0];
     if (!periodeList.length) {
       el.innerHTML = '<div class="kepala-hal"><h2>BAP</h2></div><div class="kartu"><div class="kosong">Belum ada periode BAP.' + (App.adalah('yayasan') ? ' <a href="#/bap/periode">Buat periode</a>.' : ' Tunggu admin yayasan membuka periode.') + '</div></div>';
       return;
     }
-    const perId = param[0] && periodeList.some(function (p) { return p.periode_id === param[0]; }) ? param[0] : (periodeList.find(function (p) { return p.status === 'Dibuka'; }) || periodeList[0]).periode_id;
+    const list = hasil[1];
+    const perId = param[0] && periodeList.some(function (p) { return p.periode_id === param[0]; }) ? param[0]
+      : (list[0] ? list[0].periode_id : (periodeList.find(function (p) { return p.status === 'Dibuka'; }) || periodeList[0]).periode_id);
     const per = periodeList.find(function (p) { return p.periode_id === perId; });
-    const list = await API.ambil('bap.list', { periode_id: perId });
     const pilihPer = '<select id="pilih-per" style="max-width:280px">' + periodeList.map(function (p) { return '<option value="' + p.periode_id + '"' + (p.periode_id === perId ? ' selected' : '') + '>' + esc(p.nama_periode) + ' (' + p.status + ')</option>'; }).join('') + '</select>';
     if (App.adalah('yayasan')) renderVerval(el, per, list, pilihPer);
     else renderUnitSaya(el, per, list[0], pilihPer);
@@ -189,7 +191,8 @@
     });
   }
 
-  App.daftar('bap', { judul: function () { return App.adalah('yayasan') ? 'Verval BAP' : 'BAP Unit Saya'; }, peran: App.YU, render: renderBap });
-  App.daftar('bap/periode', { judul: 'Periode BAP', peran: App.Y, render: renderPeriode });
-  App.daftar('bap/periksa', { judul: 'Periksa BAP', peran: App.Y, render: renderPeriksa });
+  App.daftar('bap', { judul: function () { return App.adalah('yayasan') ? 'Verval BAP' : 'BAP Unit Saya'; }, peran: App.YU, render: renderBap,
+    muat: function (p) { return [['bap.periodeList', {}], ['bap.list', { periode_id: p[0] || '' }]]; } });
+  App.daftar('bap/periode', { judul: 'Periode BAP', peran: App.Y, render: renderPeriode, muat: function () { return [['bap.periodeList', {}]]; } });
+  App.daftar('bap/periksa', { judul: 'Periksa BAP', peran: App.Y, render: renderPeriksa, diam: false, muat: function (p) { return [['bap.detail', { bap_id: p[0] }]]; } });
 })();

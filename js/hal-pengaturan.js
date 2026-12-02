@@ -119,9 +119,11 @@
     await muat();
   }
 
-  App.daftar('pengaturan', { judul: 'Pengguna', peran: App.Y, render: renderPengguna });
-  App.daftar('pengaturan/pengguna', { judul: 'Pengguna', peran: App.Y, render: renderPengguna });
-  App.daftar('pengaturan/identitas', { judul: 'Identitas & Kop', peran: App.Y, render: renderIdentitas });
-  App.daftar('pengaturan/wilayah', { judul: 'Wilayah Default', peran: App.Y, render: renderWilayah });
-  App.daftar('pengaturan/log', { judul: 'Log Aktivitas', peran: App.YU, render: renderLog });
+  const mPengguna = function () { return [['pengguna.list', {}]]; }, mAtur = function () { return [['pengaturan.get', {}]]; };
+  App.daftar('pengaturan', { judul: 'Pengguna', peran: App.Y, render: renderPengguna, muat: mPengguna });
+  App.daftar('pengaturan/pengguna', { judul: 'Pengguna', peran: App.Y, render: renderPengguna, muat: mPengguna });
+  App.daftar('pengaturan/identitas', { judul: 'Identitas & Kop', peran: App.Y, render: renderIdentitas, muat: mAtur, diam: false });
+  App.daftar('pengaturan/wilayah', { judul: 'Wilayah Default', peran: App.Y, render: renderWilayah, muat: mAtur, diam: false });
+  App.daftar('pengaturan/log', { judul: 'Log Aktivitas', peran: App.YU, render: renderLog, diam: false,
+    muat: function () { return [['log.list', { email: '', unit_id: '', dari: '', sampai: '' }]]; } });
 })();

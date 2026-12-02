@@ -105,7 +105,8 @@
     if (y) UI.$('#tambah', el).addEventListener('click', function () { formTa(null); });
   }
 
-  App.daftar('lembaga', { judul: 'Unit Pendidikan', peran: App.YU, render: renderUnit });
-  App.daftar('lembaga/unit', { judul: 'Unit Pendidikan', peran: App.YU, render: renderUnit });
-  App.daftar('lembaga/ta', { judul: 'Tahun Ajaran', peran: App.YU, render: renderTa });
+  const mUnit = function () { return [['unit.list', {}]]; }, mTa = function () { return [['ta.list', {}]]; };
+  App.daftar('lembaga', { judul: 'Unit Pendidikan', peran: App.YU, render: renderUnit, muat: mUnit });
+  App.daftar('lembaga/unit', { judul: 'Unit Pendidikan', peran: App.YU, render: renderUnit, muat: mUnit });
+  App.daftar('lembaga/ta', { judul: 'Tahun Ajaran', peran: App.YU, render: renderTa, muat: mTa });
 })();

@@ -36,7 +36,7 @@
   async function render(el, param, ctx) {
     if (App.peran() === 'asrama') return renderAsrama(el);
     const unitId = App.unitKerja();
-    const d = await API.ambil('dashboard.get', { ta_id: App.state.ta_id, unit_id: unitId });
+    const d = await API.ambil('dashboard.get', payloadBeranda());
     if (!ctx.aktif()) return;
     const arsip = App.state.ta_id !== App.taAktif();
     const judulRekap = unitId ? 'Rekap per Rombel — ' + App.namaUnit(unitId) : 'Rekap per Unit';
@@ -123,5 +123,11 @@
       '<table class="tbl-mini">' + d.bap.unit.map(function (b) { return '<tr><td>' + esc(b.unit) + '</td><td class="kanan">' + UI.pil(b.status) + '</td></tr>'; }).join('') + '</table>';
   }
 
-  App.daftar('beranda', { judul: 'Beranda', peran: App.YUA, render: render });
+  /** Payload dibakukan agar kuncinya sama dengan yang dibawa pulang saat login (ta_id '' = TA aktif). */
+  function payloadBeranda() {
+    if (App.peran() === 'asrama') return {};
+    return { ta_id: App.state.ta_id === App.taAktif() ? '' : App.state.ta_id, unit_id: App.peran() === 'yayasan' ? App.state.unit_id : '' };
+  }
+
+  App.daftar('beranda', { judul: 'Beranda', peran: App.YUA, render: render, muat: function () { return [['dashboard.get', payloadBeranda()]]; } });
 })();

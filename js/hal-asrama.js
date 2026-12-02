@@ -166,6 +166,7 @@
     });
   }
 
-  App.daftar('asrama', { judul: 'Gedung & Kamar', peran: App.YA, render: renderKamar });
-  App.daftar('asrama/penempatan', { judul: 'Penempatan Santri', peran: App.YA, render: renderPenempatan });
+  const mAsrama = function () { return [['asrama.data', {}]]; };
+  App.daftar('asrama', { judul: 'Gedung & Kamar', peran: App.YA, render: renderKamar, muat: mAsrama });
+  App.daftar('asrama/penempatan', { judul: 'Penempatan Santri', peran: App.YA, render: renderPenempatan, muat: mAsrama, diam: false });
 })();

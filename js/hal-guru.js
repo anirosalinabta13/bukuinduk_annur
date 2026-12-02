@@ -201,9 +201,9 @@
     });
   }
 
-  App.daftar('guru', { judul: 'Daftar Guru', peran: App.YU, render: renderDaftar });
-  App.daftar('guru/daftarkan', { judul: 'Daftarkan Guru', peran: App.YU, render: renderDaftarkan });
-  App.daftar('guru/detail', { judul: 'Detail Guru', peran: App.YU, render: renderDetail });
-  App.daftar('guru/import', { judul: 'Import Guru', peran: App.YU, render: function (el, p, c) { return window.HalImport('guru')(el, p, c); } });
-  App.daftar('profil', { judul: 'Profil Saya', peran: ['guru'], render: renderProfil });
+  App.daftar('guru', { judul: 'Daftar Guru', peran: App.YU, render: renderDaftar, muat: function () { return [['guru.list', {}]]; } });
+  App.daftar('guru/daftarkan', { judul: 'Daftarkan Guru', peran: App.YU, render: renderDaftarkan, diam: false });
+  App.daftar('guru/detail', { judul: 'Detail Guru', peran: App.YU, render: renderDetail, diam: false, muat: function (p) { return p[0] ? [['guru.get', { guru_id: p[0] }]] : []; } });
+  App.daftar('guru/import', { judul: 'Import Guru', peran: App.YU, render: function (el, p, c) { return window.HalImport('guru')(el, p, c); }, diam: false });
+  App.daftar('profil', { judul: 'Profil Saya', peran: ['guru'], render: renderProfil, diam: false, muat: function () { return [['profil.get', {}]]; } });
 })();

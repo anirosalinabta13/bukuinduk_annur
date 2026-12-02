@@ -29,8 +29,8 @@
 
   async function renderDaftar(el) {
     const unitId = App.unitKerja();
-    const list = await API.ambil('kelas.list', { unit_id: unitId, ta_id: App.taAktif() });
-    App.boot.kelas = unitId ? App.boot.kelas.filter(function (k) { return k.unit_id !== unitId; }).concat(list) : list;
+    await App.segarkanBoot();
+    const list = (App.boot.kelas || []).filter(function (k) { return !unitId || k.unit_id === unitId; });
     el.innerHTML = '<div class="kepala-hal"><h2>Daftar Rombel ' + (unitId ? '— ' + esc(App.namaUnit(unitId)) : '(semua unit)') + '</h2>' +
       '<button class="btn btn-utama" id="tambah">+ Tambah Rombel</button></div>' +
       '<div class="kartu"><div class="saring"><input type="search" id="cari" placeholder="Cari nama rombel…"><select id="f-status"><option value="Aktif">Aktif</option><option value="Arsip">Arsip</option><option value="">Semua status</option></select></div><div id="tbl"></div></div>';
@@ -245,8 +245,10 @@
     };
   }
 
-  App.daftar('rombel', { judul: 'Daftar Rombel', peran: App.YU, render: renderDaftar });
-  App.daftar('rombel/anggota', { judul: 'Anggota Rombel', peran: App.YU, render: renderAnggota });
-  App.daftar('rombel/kenaikan', { judul: 'Kenaikan Kelas', peran: App.YU, render: renderAkhir('naik') });
-  App.daftar('rombel/kelulusan', { judul: 'Kelulusan', peran: App.YU, render: renderAkhir('lulus') });
+  const mBoot = function () { return [['boot', {}]]; };
+  App.daftar('rombel', { judul: 'Daftar Rombel', peran: App.YU, render: renderDaftar, muat: mBoot });
+  App.daftar('rombel/anggota', { judul: 'Anggota Rombel', peran: App.YU, render: renderAnggota,
+    muat: function (p) { return p[0] ? [['kelas.anggota', { kelas_id: p[0] }]] : []; } });
+  App.daftar('rombel/kenaikan', { judul: 'Kenaikan Kelas', peran: App.YU, render: renderAkhir('naik'), muat: mBoot, diam: false });
+  App.daftar('rombel/kelulusan', { judul: 'Kelulusan', peran: App.YU, render: renderAkhir('lulus'), muat: mBoot, diam: false });
 })();
