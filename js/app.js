@@ -55,6 +55,7 @@ const App = (function () {
       Data.uid = b.profil.email;
       try { sessionStorage.setItem('boot_' + b.profil.email, JSON.stringify(b)); } catch (e) { /* abaikan */ }
       if (b.profil_guru) Data.isi('profil.get', {}, b.profil_guru);
+      try { localStorage.setItem('bi_logo', b.logo || ''); localStorage.setItem('bi_yys', b.pengaturan.NAMA_YAYASAN || ''); } catch (e) { /* abaikan */ }
       if (!A.state.ta_id || !(b.ta || []).some(function (t) { return t.ta_id === A.state.ta_id; })) A.state.ta_id = b.pengaturan.TA_AKTIF;
       if (A.peran() === 'unit') A.state.unit_id = A.profil.unit_id;
       if (!UI.$('#layar-app').hidden || lama) bangunKerangka();
@@ -106,6 +107,7 @@ const App = (function () {
       UI.$('#layar-masuk').hidden = false;
       UI.$('#modal-wadah').innerHTML = '';
       tampilPesanMasuk(pesan, jenis || 'galat');
+      identitasMasuk();
       if (tanpaTombol) return;
       API.hangatkan('masuk');                              // bangunkan server selagi pengguna memilih akun
       const elTombol = UI.$('#tombol-google');
@@ -113,7 +115,8 @@ const App = (function () {
       try {
         const cfg = await API.siapkanTombolGoogle(elTombol, function () { tampilPesanMasuk('Berhasil masuk, memuat data…', 'info'); A.muatBoot(); },
           function (e) { tampilPesanMasuk(e.message, 'galat'); }, [['dashboard.get', { ta_id: '', unit_id: '' }]]);
-        if (cfg.namaYayasan) UI.$('#masuk-yayasan').textContent = cfg.namaYayasan;
+        if (cfg.namaYayasan) { UI.$('#masuk-yayasan').textContent = cfg.namaYayasan; UI.$('#masuk-kaki').textContent = '© ' + new Date().getFullYear() + ' ' + cfg.namaYayasan; }
+        if (cfg.versi) UI.$('#masuk-versi').textContent = 'Versi ' + cfg.versi;
       } catch (e) {
         elTombol.innerHTML = '';
         tampilPesanMasuk(e.message, 'galat');
@@ -301,6 +304,15 @@ const App = (function () {
   }
   function mulaiPolling() { jadwalPolling(); }
   function hentikanPolling() { clearTimeout(pollTimer); pollTimer = null; }
+
+  /** Logo & nama yayasan dari kunjungan sebelumnya → tampil seketika tanpa menunggu server. */
+  function identitasMasuk() {
+    let logo = '', yys = '';
+    try { logo = localStorage.getItem('bi_logo') || ''; yys = localStorage.getItem('bi_yys') || ''; } catch (e) { /* abaikan */ }
+    if (logo) UI.$('#masuk-logo').innerHTML = '<img class="logo" src="' + logo + '" alt="Logo yayasan">';
+    if (yys) UI.$('#masuk-yayasan').textContent = yys;
+    UI.$('#masuk-kaki').textContent = '© ' + new Date().getFullYear() + ' ' + (yys || 'Yayasan Pondok Pesantren An-Nur Tebing Suluh');
+  }
 
   function tampilPesanMasuk(pesan, jenis) {
     const p = UI.$('#pesan-masuk');

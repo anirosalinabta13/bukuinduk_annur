@@ -23,14 +23,45 @@
 
   <!-- Layar masuk -->
   <section id="layar-masuk" class="layar-masuk" hidden>
-    <div class="kartu-masuk">
-      <div id="masuk-logo"><div class="logo-ganti">AN</div></div>
-      <h1>Buku Induk An-Nur</h1>
-      <div class="sub" id="masuk-yayasan">Yayasan Pondok Pesantren An-Nur Tebing Suluh</div>
-      <div id="tombol-google"></div>
-      <div id="pesan-masuk" class="pesan-masuk" hidden></div>
-      <p class="muted kecil" style="margin-top:20px">Masuk menggunakan akun Google (Gmail) yang sudah didaftarkan oleh admin yayasan.</p>
-    </div>
+    <!-- Panel identitas (desktop: kiri; HP: ringkas di atas) -->
+    <aside class="masuk-identitas">
+      <div class="masuk-merek">
+        <div id="masuk-logo"><div class="logo-ganti">AN</div></div>
+        <div>
+          <div class="masuk-app">Buku Induk An-Nur</div>
+          <div class="masuk-yys" id="masuk-yayasan">Yayasan Pondok Pesantren An-Nur Tebing Suluh</div>
+        </div>
+      </div>
+      <div class="masuk-isi">
+        <h2>Satu data induk untuk seluruh unit yayasan</h2>
+        <p>Data siswa, santri, dan guru tersimpan terpusat, terekap otomatis, dan siap untuk Berita Acara Pendataan.</p>
+        <ul class="masuk-unit" aria-label="Unit pendidikan">
+          <li>RA</li><li>SMP</li><li>MA</li><li>SMK</li><li>STIQ</li><li>MADIN</li>
+        </ul>
+        <ul class="masuk-fitur">
+          <li><span>1</span>Satu siswa = satu data, tanpa ganda lintas unit</li>
+          <li><span>2</span>Rekap per unit, rombel, mukim, dan wilayah asal</li>
+          <li><span>3</span>Penempatan kamar &amp; rombel MADIN santri mukim</li>
+        </ul>
+      </div>
+      <div class="masuk-kaki" id="masuk-kaki">© Yayasan Pondok Pesantren An-Nur Tebing Suluh</div>
+    </aside>
+
+    <!-- Panel masuk -->
+    <main class="masuk-panel">
+      <div class="kartu-masuk">
+        <h1>Masuk</h1>
+        <p class="sub">Gunakan akun Google (Gmail) yang sudah didaftarkan oleh admin yayasan.</p>
+        <div id="tombol-google"></div>
+        <div id="pesan-masuk" class="pesan-masuk" hidden></div>
+        <div class="masuk-peran">
+          <div><b>Admin &amp; operator</b><span>Admin yayasan, admin unit, dan pengurus asrama — akun didaftarkan di menu Pengaturan.</span></div>
+          <div><b>Guru / ustadz / dosen</b><span>Cukup pakai Gmail yang tercatat di data guru, bisa dari HP.</span></div>
+        </div>
+        <p class="masuk-bantuan">Belum bisa masuk? Hubungi admin yayasan untuk mendaftarkan email Anda.</p>
+      </div>
+      <div class="masuk-versi" id="masuk-versi"></div>
+    </main>
   </section>
 
   <!-- Aplikasi -->

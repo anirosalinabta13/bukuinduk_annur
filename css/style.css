@@ -31,13 +31,47 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; }
 
 /* ---------- Layar muat & masuk ---------- */
 .layar-muat { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; background: var(--latar); z-index: 50; color: var(--teks-2); }
-.layar-masuk { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--navy); }
-.kartu-masuk { background: var(--putih); border-radius: var(--r); width: 100%; max-width: 380px; padding: 32px 28px; text-align: center; border-top: 4px solid var(--oranye); }
-.kartu-masuk .logo { width: 72px; height: 72px; object-fit: contain; margin: 0 auto 12px; display: block; }
-.logo-ganti { width: 72px; height: 72px; border-radius: 50%; background: var(--navy); color: var(--putih); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px; margin: 0 auto 12px; }
-.kartu-masuk h1 { font-size: 20px; }
-.kartu-masuk .sub { color: var(--teks-2); font-size: 13px; margin: 4px 0 24px; }
-#tombol-google { display: flex; justify-content: center; min-height: 44px; }
+.layar-masuk { min-height: 100vh; display: grid; grid-template-columns: minmax(360px, 46%) 1fr; background: var(--latar); }
+.masuk-identitas { background: var(--navy); color: #CBD5E1; padding: 32px 48px; display: flex; flex-direction: column; border-right: 4px solid var(--oranye); }
+.masuk-merek { display: flex; align-items: center; gap: 14px; }
+.masuk-merek .logo, .masuk-merek .logo-ganti { width: 52px; height: 52px; margin: 0; }
+.masuk-merek .logo { object-fit: contain; background: var(--putih); border-radius: var(--r); padding: 4px; }
+.masuk-app { color: var(--putih); font-weight: 700; font-size: 17px; }
+.masuk-yys { font-size: 12.5px; color: var(--teks-3); margin-top: 2px; }
+.masuk-isi { margin: auto 0; padding: 40px 0; max-width: 480px; }
+.masuk-isi h2 { color: var(--putih); font-size: 30px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
+.masuk-isi p { font-size: 15px; margin: 14px 0 22px; color: #CBD5E1; }
+.masuk-unit { list-style: none; padding: 0; margin: 0 0 28px; display: flex; flex-wrap: wrap; gap: 8px; }
+.masuk-unit li { border: 1px solid var(--navy-3); background: var(--navy-2); color: var(--putih); font-size: 12.5px; font-weight: 600; padding: 5px 12px; border-radius: 9999px; }
+.masuk-unit li:last-child { border-color: var(--oranye); color: var(--oranye); }
+.masuk-fitur { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; font-size: 14px; }
+.masuk-fitur li { display: flex; gap: 12px; align-items: center; }
+.masuk-fitur span { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--oranye); color: var(--putih); font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
+.masuk-kaki { font-size: 12px; color: var(--teks-3); }
+.masuk-panel { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 20px; }
+.kartu-masuk { background: var(--putih); border: 1px solid var(--garis); border-radius: var(--r); width: 100%; max-width: 400px; padding: 32px 30px; }
+.kartu-masuk h1 { font-size: 24px; }
+.kartu-masuk .sub { color: var(--teks-2); font-size: 13.5px; margin: 6px 0 24px; }
+.logo-ganti { width: 72px; height: 72px; border-radius: var(--r); background: var(--oranye); color: var(--putih); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; margin: 0 auto 12px; }
+.masuk-peran { margin-top: 24px; border-top: 1px solid var(--garis); padding-top: 18px; display: grid; gap: 12px; }
+.masuk-peran div { border-left: 3px solid var(--oranye); padding-left: 12px; }
+.masuk-peran b { display: block; font-size: 13px; }
+.masuk-peran span { display: block; font-size: 12.5px; color: var(--teks-2); margin-top: 2px; }
+.masuk-bantuan { font-size: 12px; color: var(--teks-3); margin: 20px 0 0; }
+.masuk-versi { font-size: 11.5px; color: var(--teks-3); margin-top: 14px; }
+@media (max-width: 900px) {
+  .layar-masuk { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .masuk-identitas { padding: 18px 20px; border-right: 0; border-bottom: 4px solid var(--oranye); }
+  .masuk-isi { padding: 18px 0 4px; margin: 0; }
+  .masuk-isi h2 { font-size: 19px; margin-bottom: 12px; }
+  .masuk-unit { gap: 6px; }
+  .masuk-unit li { padding: 3px 10px; font-size: 11.5px; }
+  .masuk-isi p, .masuk-fitur, .masuk-kaki { display: none; }
+  .masuk-unit { margin: 0; }
+  .masuk-panel { justify-content: flex-start; padding: 20px 14px 32px; }
+  .kartu-masuk { padding: 24px 20px; }
+}
+#tombol-google { display: flex; justify-content: center; min-height: 44px; align-items: center; }
 .pesan-masuk { margin-top: 16px; font-size: 13px; padding: 10px 12px; border-radius: var(--r); text-align: left; }
 .pesan-masuk.galat { background: var(--merah-muda); color: #9F1239; }
 .pesan-masuk.info { background: var(--biru-muda); color: #075985; }
