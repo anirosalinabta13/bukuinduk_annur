@@ -6,7 +6,7 @@
   function bolehKelola() { return App.adalah('yayasan', 'unit'); }
 
   // ================= DAFTAR SISWA =================
-  async function renderDaftar(el) {
+  async function renderDaftar(el, param) {
     const data = await API.ambil('siswa.list');
     const unitKerja = App.unitKerja();
     const unitDipakai = App.peran() === 'asrama' ? '' : unitKerja;
@@ -30,6 +30,7 @@
       '<select id="f-kab"><option value="">Kabupaten</option>' + opsi(kab, function (x) { return x; }) + '</select>' +
       '<select id="f-kec"><option value="">Kecamatan</option></select>' +
       '<select id="f-desa"><option value="">Desa</option></select>' +
+      '<select id="f-lengkap"><option value="">Kelengkapan data</option><option value="belum">Data belum lengkap</option><option value="rombel">Belum masuk rombel</option><option value="lengkap">Data lengkap</option></select>' +
       '<select id="f-berkas"><option value="">Kelengkapan berkas</option><option value="lengkap">Lengkap (4/4)</option><option value="belum">Belum lengkap</option></select>' +
       '</div><div class="kartu-kepala" style="border-bottom:0;padding-bottom:0"><span class="muted kecil spasi" id="info-jml"></span><button class="btn btn-kecil" id="unduh">Unduh Excel</button></div><div id="tbl"></div></div>';
 
@@ -48,7 +49,8 @@
       data: [], perHalaman: 25, kosong: 'Tidak ada siswa yang cocok dengan filter.',
       kolom: [
         { judul: 'NIS / NISN', isi: function (s) { return '<span class="num">' + esc(s.nis || '-') + '</span><div class="kecil muted num">' + esc(s.nisn || '') + '</div>'; } },
-        { judul: 'Nama', isi: function (s) { return '<a href="#/siswa/detail/' + s.siswa_id + '"><b>' + esc(s.nama_lengkap) + '</b></a><div class="kecil muted">' + esc(s.tempat_lahir) + ', ' + UI.tgl(s.tanggal_lahir) + '</div>'; } },
+        { judul: 'Nama', isi: function (s) { return '<a href="#/siswa/detail/' + s.siswa_id + '"><b>' + esc(s.nama_lengkap) + '</b></a><div class="kecil muted">' + (s.tempat_lahir || s.tanggal_lahir ? esc(s.tempat_lahir || '-') + ', ' + UI.tgl(s.tanggal_lahir) : 'TTL belum diisi') + '</div>' +
+          ((s.kurang || []).length ? '<span class="pil kuning" title="Belum diisi: ' + esc(s.kurang.join(', ')) + '">Belum lengkap: ' + esc(s.kurang.join(', ')) + '</span>' : ''); } },
         { judul: 'L/P', field: 'jenis_kelamin' },
         { judul: 'Unit', isi: function (s) { return '<span class="lencana">' + esc(s.unit_induk_id) + '</span>'; } },
         { judul: 'Rombel', isi: function (s) { return esc(s.nama_kelas || '-') + (s.madin_kelas ? '<div class="kecil muted">MADIN: ' + esc(s.madin_kelas) + '</div>' : ''); } },
@@ -69,7 +71,7 @@
     let hasil = [];
     function saring() {
       const q = $f('f-cari').value.toLowerCase().trim(), kls = $f('f-kelas').value, jk = $f('f-jk').value, tg = $f('f-tinggal').value,
-        st = $f('f-status').value, kb = $f('f-kab').value, kc = $f('f-kec').value, ds = $f('f-desa').value, bk = $f('f-berkas').value;
+        st = $f('f-status').value, kb = $f('f-kab').value, kc = $f('f-kec').value, ds = $f('f-desa').value, bk = $f('f-berkas').value, lk = $f('f-lengkap').value;
       hasil = data.filter(function (s) {
         if (unitDipakai && !madinKerja && s.unit_induk_id !== unitDipakai) return false;
         if (madinKerja && !(s.unit_induk_id === unitDipakai || s.madin_kelas_id)) return false;
@@ -81,6 +83,10 @@
         if (kb && s.kode_kab !== kb) return false;
         if (kc && s.kode_kec !== kc) return false;
         if (ds && s.kode_desa !== ds) return false;
+        const kr = s.kurang || [];
+        if (lk === 'belum' && !kr.length) return false;
+        if (lk === 'rombel' && kr.indexOf('rombel') < 0) return false;
+        if (lk === 'lengkap' && kr.length) return false;
         if (bk === 'lengkap' && s.berkas < 4) return false;
         if (bk === 'belum' && s.berkas >= 4) return false;
         return true;
@@ -89,13 +95,14 @@
       $f('info-jml').textContent = UI.angka(hasil.length) + ' siswa · L ' + hasil.filter(function (s) { return s.jenis_kelamin === 'L'; }).length + ' · P ' + hasil.filter(function (s) { return s.jenis_kelamin === 'P'; }).length;
     }
     UI.$$('.saring input, .saring select', el).forEach(function (i) { i.addEventListener(i.tagName === 'INPUT' ? 'input' : 'change', saring); });
+    if (param && param[0] === 'belum-lengkap') $f('f-lengkap').value = 'belum';
     saring();
 
     $f('unduh').addEventListener('click', function () {
       UI.unduhExcel('Data_Siswa_' + (unitDipakai || 'Semua') + '_' + UI.hariIni() + '.xlsx', hasil.map(function (s) {
-        return Object.assign({}, s, { jk: s.jenis_kelamin === 'P' ? 'P' : 'L', unit: App.namaUnit(s.unit_induk_id) });
+        return Object.assign({}, s, { jk: s.jenis_kelamin === 'P' ? 'P' : 'L', unit: App.namaUnit(s.unit_induk_id), data_kurang: (s.kurang || []).join(', ') });
       }), [['nis', 'NIS'], ['nisn', 'NISN'], ['nama_lengkap', 'Nama Lengkap'], ['jk', 'L/P'], ['tempat_lahir', 'Tempat Lahir'], ['tanggal_lahir', 'Tanggal Lahir'],
-        ['unit', 'Unit'], ['nama_kelas', 'Rombel'], ['madin_kelas', 'Rombel MADIN'], ['status_tinggal', 'Status Tinggal'], ['kamar', 'Kamar'], ['status_siswa', 'Status'],
+        ['unit', 'Unit'], ['nama_kelas', 'Rombel'], ['madin_kelas', 'Rombel MADIN'], ['status_tinggal', 'Status Tinggal'], ['kamar', 'Kamar'], ['status_siswa', 'Status'], ['data_kurang', 'Data Belum Diisi'],
         ['tahun_masuk', 'Tahun Masuk'], ['nama_ayah', 'Nama Ayah'], ['nama_ibu', 'Nama Ibu'], ['nama_wali', 'Nama Wali'], ['no_hp_wali', 'No. HP Wali'],
         ['alamat_jalan', 'Jalan/Dusun'], ['rt', 'RT'], ['rw', 'RW'], ['nama_desa', 'Desa'], ['nama_kec', 'Kecamatan'], ['nama_kab', 'Kabupaten'], ['nama_prov', 'Provinsi']], 'Siswa');
     });
@@ -277,6 +284,9 @@
       '<div class="kepala-hal"><h2>' + esc(s.nama_lengkap) + ' ' + UI.pil(s.status_siswa) + ' ' + UI.pil(s.status_tinggal) + '</h2>' +
       (boleh ? '<a class="btn" href="#/siswa/ubah/' + s.siswa_id + '">Ubah</a>' + (s.status_siswa === 'Aktif' ? '<button class="btn btn-bahaya" id="mutasi">Mutasi</button>' : '') +
         '<button class="btn btn-navy" id="cetak">Cetak Lembar Buku Induk (PDF)</button>' : '') + '</div>' +
+      ((s.kurang || []).length ? '<div class="peringatan kuning"><span>⚠</span><span>Data belum lengkap: <b>' + esc(s.kurang.join(', ')) + '</b>.' +
+        (s.kurang.indexOf('rombel') >= 0 ? ' Siswa belum terhitung di rekap & BAP sampai masuk rombel.' : '') + '</span>' +
+        (boleh ? '<a href="#/siswa/ubah/' + s.siswa_id + '">Lengkapi</a>' : '') + '</div>' : '') +
       '<div class="kartu"><div id="tab-wadah"></div><div class="kartu-isi" id="isi-tab"></div></div>';
     const riwayat = function () {
       return '<div class="sub tebal mb">Riwayat Rombel</div><table class="tbl"><thead><tr><th>Unit</th><th>TA</th><th>Rombel</th><th>Status</th><th>Mulai</th><th>Selesai</th></tr></thead><tbody>' +
@@ -393,8 +403,10 @@
   }
 
   // ================= IMPORT EXCEL =================
-  const KOLOM_SISWA = ['nama_lengkap', 'nis', 'nisn', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'tahun_masuk', 'nama_ayah', 'nama_ibu', 'nama_wali', 'no_hp_wali',
-    'nama_rombel', 'status_tinggal', 'alamat_jalan', 'rt', 'rw', 'nama_desa', 'nama_kecamatan', 'nama_kabupaten', 'kode_desa'];
+  // Lima kolom pertama = wajib (NISN wajib hanya untuk SMP/MA/SMK). Sisanya boleh kosong & dilengkapi kemudian.
+  const KOLOM_SISWA = ['nama_lengkap', 'jenis_kelamin', 'tahun_masuk', 'status_tinggal', 'nisn', 'nis', 'nama_rombel', 'tempat_lahir', 'tanggal_lahir',
+    'no_hp_wali', 'nama_ayah', 'nama_ibu', 'nama_wali', 'alamat_jalan', 'rt', 'rw', 'nama_desa', 'nama_kecamatan', 'nama_kabupaten', 'kode_desa'];
+  const UNIT_WAJIB_NISN = ['SMP', 'MA', 'SMK'];
 
   function halImport(jenis) {
     return async function (el) {
@@ -408,17 +420,30 @@
         '<li>Pilih file .xlsx yang sudah diisi. <button class="btn btn-kecil btn-navy" id="pilih">Pilih File Excel</button> <span id="nm-file" class="muted kecil"></span></li>' +
         '<li>Periksa hasil validasi, lalu proses baris yang Siap/Peringatan.</li></ol>' +
         (jenis === 'guru' ? '<p class="muted kecil">Guru yang sudah ada di data yayasan (email/no. WA sama) cukup didaftarkan ke unit ini.</p>'
-          : '<p class="muted kecil">Import ulang aman: NIS yang sama di unit yang sama akan diperbarui, bukan digandakan. Pastikan nama rombel sudah dibuat di Daftar Rombel.</p>') +
+          : '<div class="peringatan biru" style="display:block"><b>Kolom wajib:</b> nama_lengkap, jenis_kelamin, tahun_masuk, status_tinggal' +
+            (UNIT_WAJIB_NISN.indexOf(unitId) >= 0 ? ', <b>nisn</b>' : ' (nisn boleh kosong untuk ' + esc(unitId) + ')') +
+            '.<br>Kolom lain boleh kosong dan dilengkapi kemudian lewat <b>Edit</b>, atau import ulang file yang sama (dicocokkan dengan NISN/NIS; sel kosong tidak menghapus data lama).<br>' +
+            'Siswa tanpa rombel belum terhitung di rekap & BAP — masukkan lewat <b>Rombel → Anggota Rombel → + Masukkan Siswa</b>.</div>') +
         '</div></div><div id="hasil"></div>';
       UI.$('#tpl', el).addEventListener('click', function () {
         if (jenis === 'guru') return window.TemplateGuru();
         const rombel = App.kelasUnit(unitId)[0];
         UI.unduhTemplate('Template_Import_Siswa_' + unitId + '.xlsx', KOLOM_SISWA,
-          [['Ahmad Fauzi', '2025001', '0123456789', 'L', 'Pekanbaru', '2012-05-21', '2025', 'Budi', 'Siti', '', '081234567890', rombel ? rombel.nama_kelas : 'VII A', 'Mukim', 'Jl. Melati', '001', '002', 'Tebing Suluh', 'Nama Kecamatan', 'Nama Kabupaten', '']],
-          [['Kolom', 'Keterangan'], ['nama_lengkap', 'Wajib'], ['nis', 'Opsional, kunci pembaruan data'], ['nisn', '10 digit, opsional'], ['jenis_kelamin', 'L atau P (wajib)'],
-            ['tempat_lahir', 'Wajib'], ['tanggal_lahir', 'Wajib, format 2012-05-21 atau 21/05/2012'], ['tahun_masuk', '4 angka'], ['no_hp_wali', 'Disarankan diisi'],
-            ['nama_rombel', 'Wajib, harus sama persis dengan nama rombel di aplikasi'], ['status_tinggal', 'Mukim / Non Mukim'],
-            ['nama_desa, nama_kecamatan, nama_kabupaten', 'Dicocokkan otomatis dengan data wilayah resmi'], ['kode_desa', 'Opsional, kode Kemendagri (mis. 14.06.01.2001) — lebih akurat']]);
+          [['Ahmad Fauzi', 'L', '2025', 'Mukim', '0123456789', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+            ['Siti Aminah', 'P', '2025', 'Non Mukim', '0123456790', '2025002', rombel ? rombel.nama_kelas : 'VII A', 'Kampar', '2012-05-21', '081234567890', 'Budi', 'Aisyah', '', 'Jl. Melati', '001', '002', 'Tebing Suluh', 'Bangkinang', 'Kampar', '']],
+          [['Kolom', 'Status', 'Keterangan'],
+            ['nama_lengkap', 'WAJIB', 'Nama lengkap tanpa gelar'],
+            ['jenis_kelamin', 'WAJIB', 'L atau P'],
+            ['tahun_masuk', 'WAJIB', '4 angka, contoh 2025'],
+            ['status_tinggal', 'WAJIB', 'Mukim atau Non Mukim (dipakai SITARA untuk kategori & tagihan)'],
+            ['nisn', 'WAJIB untuk SMP, MA, SMK', '10 digit. Opsional untuk RA, STIQ, MADIN. Kunci pencocokan saat import ulang'],
+            ['nis', 'Opsional', 'Kunci pencocokan bila NISN kosong'],
+            ['nama_rombel', 'Opsional', 'Harus sama persis dengan nama rombel di aplikasi. Kosong = masukkan rombel nanti'],
+            ['tempat_lahir, tanggal_lahir', 'Opsional', 'Tanggal: 2012-05-21 atau 21/05/2012'],
+            ['no_hp_wali', 'Opsional (disarankan)', 'Dipakai SITARA sebagai kontak & pengenal wali'],
+            ['nama_desa, nama_kecamatan, nama_kabupaten', 'Opsional', 'Dicocokkan otomatis dengan data wilayah resmi'],
+            ['kode_desa', 'Opsional', 'Kode Kemendagri, mis. 14.06.01.2001 (lebih akurat)'],
+            ['Catatan', '', 'Sel kosong tidak menghapus data lama saat import ulang. Lengkapi sisanya lewat tombol Edit.']]);
       });
       UI.$('#pilih', el).addEventListener('click', async function () {
         const file = await UI.pilihBerkas('.xlsx,.xls');
