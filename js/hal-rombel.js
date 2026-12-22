@@ -132,6 +132,9 @@
   async function modalCalon(kelasId, madin) {
     const calon = await API.ambil('kelas.calon', { kelas_id: kelasId });
     const unitKelas = ((App.boot.kelas || []).find(function (k) { return k.kelas_id === kelasId; }) || {}).unit_id || App.unitKerja();
+    // Server lama (sebelum v2.2) tidak mengirim santri MADIN → beri tahu operator, jangan diam
+    const vs = String(API.versiServer || '0').split('.').map(Number);
+    const serverLama = (vs[0] || 0) * 100 + (vs[1] || 0) < 202 || (calon.length && !calon.some(function (c) { return 'pindah_induk' in c; }));
     const sendiri = calon.filter(function (c) { return !c.pindah_induk; });
     const dariMadin = calon.filter(function (c) { return c.pindah_induk; });
     function baris(c) {
@@ -151,7 +154,10 @@
         : '<div class="tebal mb">Siswa ' + esc(unitKelas) + ' yang belum punya rombel (' + sendiri.length + ')</div>' + tabel(sendiri, 'Semua siswa ' + esc(unitKelas) + ' sudah punya rombel.') +
           '<div class="tebal mt mb">Santri dengan unit induk MADIN (' + dariMadin.length + ')</div>' +
           '<div class="peringatan biru" style="display:block">Bila dicentang, <b>unit induk santri pindah ke ' + esc(unitKelas) + '</b> (biodatanya kini dikelola ' + esc(unitKelas) +
-          '). Keanggotaan rombel MADIN tetap. Admin MADIN mendapat notifikasi.</div>' + tabel(dariMadin, 'Tidak ada santri ber-unit induk MADIN yang aktif.')) +
+          '). Keanggotaan rombel MADIN tetap. Admin MADIN mendapat notifikasi.</div>' +
+          (serverLama ? '<div class="peringatan merah" style="display:block"><b>Server Apps Script masih versi lama (' + esc(API.versiServer || '?') + ').</b> Santri MADIN belum bisa ditampilkan. ' +
+            'Minta admin: ganti Kode.gs &amp; Data.gs, lalu Terapkan → Kelola deployment → ✏️ → <b>Versi baru</b> → Terapkan.</div>' : '') +
+          tabel(dariMadin, serverLama ? 'Menunggu server diperbarui.' : 'Tidak ada santri ber-unit induk MADIN yang aktif.')) +
       '</div></div>');
     UI.$('#c-cari', isi).addEventListener('input', function (e) {
       const q = e.target.value.toLowerCase();
