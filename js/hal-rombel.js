@@ -131,27 +131,49 @@
 
   async function modalCalon(kelasId, madin) {
     const calon = await API.ambil('kelas.calon', { kelas_id: kelasId });
+    const unitKelas = ((App.boot.kelas || []).find(function (k) { return k.kelas_id === kelasId; }) || {}).unit_id || App.unitKerja();
+    const sendiri = calon.filter(function (c) { return !c.pindah_induk; });
+    const dariMadin = calon.filter(function (c) { return c.pindah_induk; });
+    function baris(c) {
+      return '<tr data-cari="' + esc((c.nama_lengkap + ' ' + (c.nis || '')).toLowerCase()) + '"><td><input type="checkbox" value="' + c.siswa_id + '" data-mukim="' + (c.status_tinggal === 'Mukim' ? 1 : 0) + '"' + (c.pindah_induk ? ' data-pindah="1"' : '') + '></td>' +
+        '<td>' + esc(c.nama_lengkap) + '</td><td class="num">' + esc(c.nis || '-') + '</td><td>' + c.jenis_kelamin + '</td><td>' + UI.pil(c.status_tinggal) + '</td>' +
+        '<td><span class="lencana' + (c.pindah_induk ? ' oranye' : '') + '">' + esc(c.unit_induk_id) + '</span></td></tr>';
+    }
+    function tabel(list, kosong) {
+      return '<table class="tbl"><thead><tr><th style="width:36px"></th><th>Nama</th><th>NIS</th><th>L/P</th><th>Tinggal</th><th>Unit induk</th></tr></thead><tbody>' +
+        (list.length ? list.map(baris).join('') : '<tr><td colspan="6" class="kosong">' + kosong + '</td></tr>') + '</tbody></table>';
+    }
     const isi = UI.el('<div><div class="baris mb"><input type="search" id="c-cari" placeholder="Cari nama/NIS…" style="flex:1">' +
-      (madin ? '<button class="btn btn-kecil" id="c-mukim">Pilih semua mukim</button>' : '') + '<button class="btn btn-kecil" id="c-semua">Pilih semua</button></div>' +
-      '<div class="muted kecil mb">' + (madin ? 'Santri mukim ditampilkan paling atas. ' : 'Siswa unit ini yang belum punya rombel aktif. ') + calon.length + ' calon.</div>' +
-      '<div style="max-height:50vh;overflow:auto"><table class="tbl"><thead><tr><th style="width:36px"></th><th>Nama</th><th>NIS</th><th>L/P</th><th>Tinggal</th>' + (madin ? '<th>Unit</th>' : '') + '</tr></thead><tbody>' +
-      (calon.length ? calon.map(function (c) {
-        return '<tr data-cari="' + esc((c.nama_lengkap + ' ' + (c.nis || '')).toLowerCase()) + '"><td><input type="checkbox" value="' + c.siswa_id + '" data-mukim="' + (c.status_tinggal === 'Mukim' ? 1 : 0) + '"></td><td>' + esc(c.nama_lengkap) + '</td><td class="num">' + esc(c.nis || '-') +
-          '</td><td>' + c.jenis_kelamin + '</td><td>' + UI.pil(c.status_tinggal) + '</td>' + (madin ? '<td><span class="lencana">' + esc(c.unit_induk_id) + '</span></td>' : '') + '</tr>';
-      }).join('') : '<tr><td colspan="6" class="kosong">Tidak ada calon anggota.</td></tr>') + '</tbody></table></div></div>');
+      (madin ? '<button class="btn btn-kecil" id="c-mukim">Pilih semua mukim</button>' : '') + '<button class="btn btn-kecil" id="c-semua">Pilih semua' + (madin ? '' : ' siswa ' + esc(unitKelas)) + '</button></div>' +
+      '<div style="max-height:55vh;overflow:auto">' +
+      (madin
+        ? '<div class="muted kecil mb">Santri mukim ditampilkan paling atas. ' + calon.length + ' calon.</div>' + tabel(calon, 'Tidak ada calon anggota.')
+        : '<div class="tebal mb">Siswa ' + esc(unitKelas) + ' yang belum punya rombel (' + sendiri.length + ')</div>' + tabel(sendiri, 'Semua siswa ' + esc(unitKelas) + ' sudah punya rombel.') +
+          '<div class="tebal mt mb">Santri dengan unit induk MADIN (' + dariMadin.length + ')</div>' +
+          '<div class="peringatan biru" style="display:block">Bila dicentang, <b>unit induk santri pindah ke ' + esc(unitKelas) + '</b> (biodatanya kini dikelola ' + esc(unitKelas) +
+          '). Keanggotaan rombel MADIN tetap. Admin MADIN mendapat notifikasi.</div>' + tabel(dariMadin, 'Tidak ada santri ber-unit induk MADIN yang aktif.')) +
+      '</div></div>');
     UI.$('#c-cari', isi).addEventListener('input', function (e) {
       const q = e.target.value.toLowerCase();
       UI.$$('tbody tr[data-cari]', isi).forEach(function (tr) { tr.hidden = q && tr.dataset.cari.indexOf(q) < 0; });
     });
-    UI.$('#c-semua', isi).addEventListener('click', function () { UI.$$('tbody tr:not([hidden]) input', isi).forEach(function (c) { c.checked = true; }); });
+    // "Pilih semua" TIDAK mencentang santri MADIN (pindah unit induk harus dipilih satu per satu)
+    UI.$('#c-semua', isi).addEventListener('click', function () { UI.$$('tbody tr:not([hidden]) input:not([data-pindah])', isi).forEach(function (c) { c.checked = true; }); });
     if (madin) UI.$('#c-mukim', isi).addEventListener('click', function () { UI.$$('input[data-mukim="1"]', isi).forEach(function (c) { c.checked = true; }); });
     UI.modal({
       judul: 'Masukkan Siswa ke ' + App.namaKelas(kelasId), lebar: true, isi: isi,
       tombol: [{ label: 'Batal' }, {
         label: 'Masukkan', kelas: 'btn-utama', klik: async function () {
-          const ids = UI.$$('tbody input:checked', isi).map(function (c) { return c.value; });
-          if (!ids.length) throw new Error('Centang minimal satu siswa.');
-          await API.kirim('kelas.tambahAnggota', { kelas_id: kelasId, siswa_ids: ids });
+          const dipilih = UI.$$('tbody input:checked', isi);
+          if (!dipilih.length) throw new Error('Centang minimal satu siswa.');
+          const pindah = dipilih.filter(function (c) { return c.dataset.pindah; });
+          if (pindah.length) {
+            const nama = pindah.map(function (c) { return c.closest('tr').children[1].textContent; });
+            const ok = await UI.konfirmasi({ judul: 'Pindahkan unit induk', ok: 'Ya, masukkan',
+              html: 'Unit induk <b>' + pindah.length + ' santri MADIN</b> akan pindah ke <b>' + esc(unitKelas) + '</b>: ' + esc(nama.join(', ')) + '.<br><br>Biodata mereka selanjutnya dikelola admin ' + esc(unitKelas) + '. Keanggotaan rombel MADIN tetap.' });
+            if (!ok) return false;
+          }
+          await API.kirim('kelas.tambahAnggota', { kelas_id: kelasId, siswa_ids: dipilih.map(function (c) { return c.value; }) });
           App.rute();
         }
       }]
