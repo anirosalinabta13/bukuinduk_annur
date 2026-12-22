@@ -224,7 +224,7 @@ const App = (function () {
   const filterTersimpan = {};
 
   function ruteDari(hashMentah) {
-    const bawaan = A.peran() === 'guru' ? 'profil' : 'beranda';
+    const bawaan = A.peran() === 'guru' ? 'profil' : A.peran() === 'musyrif' ? 'kamar-saya' : 'beranda';
     const hash = String(hashMentah || '').replace(/^#\/?/, '') || bawaan;
     const bag = hash.split('/');
     let kunci = bag[0], param = bag.slice(1);
@@ -323,7 +323,7 @@ const App = (function () {
 
   function bangunKerangka() {
     const b = A.boot, p = A.profil;
-    document.body.classList.toggle('mode-guru', p.peran === 'guru');
+    document.body.classList.toggle('mode-guru', p.peran === 'guru' || p.peran === 'musyrif');
     UI.$('#nama-pengguna').textContent = p.nama;
     UI.$('#peran-pengguna').textContent = p.label_peran + (p.unit_id ? ' · ' + A.namaUnit(p.unit_id) : '');
     UI.$('#merek-yayasan').textContent = b.pengaturan.NAMA_YAYASAN || 'Yayasan An-Nur';

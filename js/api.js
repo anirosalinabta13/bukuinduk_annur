@@ -18,7 +18,7 @@ const API = (function () {
   const CACHE = {};
   ('auth.config auth.login wilayah.anak siswa.cekDuplikat guru.cari berkas.lihat bap.unduh siswa.cetak import.validasi notif.list').split(' ').forEach(function (a) { BACA[a] = 1; });
   ('boot dashboard.get unit.list ta.list kelas.list kelas.anggota kelas.calon akhir.calon siswa.list siswa.get mutasi.list guru.list guru.get ' +
-    'profil.get asrama.data bap.periodeList bap.list bap.detail pengguna.list pengaturan.get log.list').split(' ').forEach(function (a) { BACA[a] = 1; CACHE[a] = 1; });
+    'profil.get asrama.data musyrif.kamar bap.periodeList bap.list bap.detail pengguna.list pengaturan.get log.list').split(' ').forEach(function (a) { BACA[a] = 1; CACHE[a] = 1; });
   // Tulis ringan: tidak membuat cache data utama dianggap basi
   const TULIS_RINGAN = { 'notif.baca': 1, 'auth.keluarSemua': 1 };
 

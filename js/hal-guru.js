@@ -182,7 +182,7 @@
 
   // ================= PROFIL GURU (HP) =================
   async function renderProfil(el) {
-    if (App.peran() !== 'guru') { location.hash = '#/beranda'; return; }
+    if (!App.profil.guru_id) { location.hash = App.peran() === 'musyrif' ? '#/kamar-saya' : '#/beranda'; return; }
     const g = await API.ambil('profil.get');
     function kartu() {
       const k = g.kelengkapan;
@@ -193,7 +193,7 @@
         '</div></div><div class="kartu"><div class="kartu-kepala"><h3>Unit Mengajar</h3></div><div class="kartu-isi">' +
         g.units.filter(function (u) { return u.status === 'Aktif'; }).map(function (u) { return '<div style="padding:4px 0"><span class="lencana oranye">' + esc(u.unit_id) + '</span> ' + esc(u.unit) + '</div>'; }).join('') + '</div></div>';
     }
-    el.innerHTML = '<div id="ringkas">' + kartu() + '</div><div id="panel"></div>';
+    el.innerHTML = (App.peran() === 'musyrif' && window.NavMusyrif ? window.NavMusyrif('profil') : '') + '<div id="ringkas">' + kartu() + '</div><div id="panel"></div>';
     panelGuru(UI.$('#panel', el), g, {
       editable: true, admin: false, mobile: true,
       simpan: function (tab, d) { return API.kirim('profil.simpan', { tab: tab, data: d }); },
@@ -205,5 +205,5 @@
   App.daftar('guru/daftarkan', { judul: 'Daftarkan Guru', peran: App.YU, render: renderDaftarkan, diam: false });
   App.daftar('guru/detail', { judul: 'Detail Guru', peran: App.YU, render: renderDetail, diam: false, muat: function (p) { return p[0] ? [['guru.get', { guru_id: p[0] }]] : []; } });
   App.daftar('guru/import', { judul: 'Import Guru', peran: App.YU, render: function (el, p, c) { return window.HalImport('guru')(el, p, c); }, diam: false });
-  App.daftar('profil', { judul: 'Profil Saya', peran: ['guru'], render: renderProfil, diam: false, muat: function () { return [['profil.get', {}]]; } });
+  App.daftar('profil', { judul: 'Profil Saya', peran: ['guru', 'musyrif'], render: renderProfil, diam: false, muat: function () { return [['profil.get', {}]]; } });
 })();

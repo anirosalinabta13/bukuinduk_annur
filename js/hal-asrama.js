@@ -25,7 +25,8 @@
       UI.field({ nama: 'asrama_id', label: 'Gedung', tipe: 'select', wajib: true, opsi: gedung.map(function (g) { return [g.asrama_id, g.nama_gedung + ' (' + g.jenis + ')']; }), nilai: k.asrama_id }) +
       UI.field({ nama: 'nama_kamar', label: 'Nama kamar', wajib: true, nilai: k.nama_kamar }) +
       UI.field({ nama: 'kapasitas', label: 'Kapasitas', tipe: 'number', wajib: true, nilai: k.kapasitas, attr: ' min="1" max="200"' }) +
-      UI.field({ nama: 'nama_musyrif', label: 'Musyrif/pembina kamar', nilai: k.nama_musyrif }) +
+      UI.field({ nama: 'nama_musyrif', label: 'Nama musyrif/pembimbing kamar', nilai: k.nama_musyrif }) +
+      UI.field({ nama: 'email_musyrif', label: 'Gmail musyrif (untuk masuk aplikasi)', tipe: 'email', nilai: k.email_musyrif, penuh: true, bantuan: 'Musyrif otomatis bisa masuk dan melihat santri kamar ini. Satu musyrif boleh membina beberapa kamar. Kosongkan bila tidak perlu akun.' }) +
       UI.field({ nama: 'status', label: 'Status', tipe: 'select', kosong: false, opsi: ['Aktif', 'Nonaktif'], nilai: k.status }) + '</form>');
     UI.modal({
       judul: k.kamar_id ? 'Ubah Kamar' : 'Tambah Kamar', isi: f,
@@ -84,7 +85,7 @@
         { judul: 'Kamar', isi: function (k) { return '<b>' + esc(k.nama_kamar) + '</b>'; } },
         { judul: 'Kapasitas', field: 'kapasitas', kelas: 'angka-sel' }, { judul: 'Terisi', field: 'terisi', kelas: 'angka-sel' },
         { judul: 'Sisa', isi: function (k) { const s = k.kapasitas - k.terisi; return s <= 0 ? UI.pil('Penuh') : s; }, kelas: 'angka-sel' },
-        { judul: 'Musyrif', isi: function (k) { return esc(k.nama_musyrif || '-'); } },
+        { judul: 'Musyrif', isi: function (k) { return esc(k.nama_musyrif || '-') + (k.email_musyrif ? '<div class="kecil muted">' + esc(k.email_musyrif) + ' ' + UI.pil('Akun aktif', 'hijau') + '</div>' : ''); } },
         { judul: 'Status', isi: function (k) { return UI.pil(k.status); } },
         { judul: 'Aksi', isi: function (k) { return '<button class="aksi-teks" data-ph="' + k.kamar_id + '">Penghuni</button><button class="aksi-teks" data-ek="' + k.kamar_id + '">Edit</button>'; } }],
       setelah: function (w) {

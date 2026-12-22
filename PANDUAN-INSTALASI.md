@@ -176,7 +176,7 @@ Tunggu 1–2 menit, refresh. Muncul *"Your site is live at https://USERNAME.gith
 8. **Asrama → Gedung & Kamar**: buat gedung (Putra/Putri) dan kamar beserta kapasitasnya.
 9. Admin unit: **Peserta Didik → Import Excel** dan **GTK → Import Guru** untuk data lama (unduh template di halaman itu).
 
-Guru otomatis bisa masuk lewat HP bila email Google di data gurunya cocok, gurunya aktif, dan terdaftar di minimal satu unit.
+Guru otomatis bisa masuk lewat HP bila email Google di data gurunya cocok, gurunya aktif, dan terdaftar di minimal satu unit. Musyrif otomatis bisa masuk bila Gmail-nya diisi pada kamar (lihat bagian *Akun Musyrif*).
 
 ---
 
@@ -213,6 +213,29 @@ Versi 2.1 menambahkan cache di server dan di browser. Berpindah menu yang sudah 
 | Pemicu "pemanas" tiap 1 menit | Menjaga cache server tetap siap. Memakai ± 20–30 menit kuota pemicu per hari (batas akun gratis ± 90 menit). Untuk mematikan: ⚙️ Setelan proyek → Properti skrip → tambah `KEEP_WARM` = `off` |
 | Data di browser | Disimpan hanya selama tab terbuka (sessionStorage) dan dihapus saat **Keluar** |
 | "Server sedang sibuk" | Kini dicoba ulang otomatis; pesan ini jarang terlihat |
+
+---
+
+## Akun Musyrif / Pembimbing Kamar
+
+Musyrif **tidak perlu didaftarkan** di menu Pengguna. Pengurus asrama (atau admin yayasan) cukup mengisi Gmail musyrif pada kamar:
+
+**Asrama → Gedung & Kamar → Edit kamar → "Gmail musyrif"** → Simpan.
+
+Setelah itu musyrif bisa masuk lewat HP dengan Gmail tersebut dan langsung melihat menu **Kamar Saya**:
+- Daftar santri di kamar binaannya: nama, unit, rombel, dan rombel MADIN.
+- Detail santri: foto, tempat & tanggal lahir, tanggal masuk kamar, alamat, nama orang tua/wali, serta tombol **WhatsApp wali** dan **Telepon wali**.
+- Notifikasi saat ada santri baru masuk, pindah, atau keluar dari kamarnya.
+
+| Hal | Aturan |
+|---|---|
+| Satu musyrif beberapa kamar | Boleh: isi Gmail yang sama di beberapa kamar |
+| Hak akses | Hanya **membaca** santri di kamar binaannya. Tidak bisa mengubah data, membuka berkas selain foto, atau melihat santri kamar lain |
+| Musyrif yang juga guru | Masuk sebagai musyrif, dan tetap bisa membuka **Profil Saya** untuk melengkapi data gurunya |
+| Mencabut akses | Kosongkan Gmail musyrif pada kamar. Akses langsung tertutup di permintaan berikutnya |
+| Gmail admin/operator | Tidak boleh dipakai sebagai Gmail musyrif |
+
+**Pemasangan pertama fitur ini:** setelah mengganti berkas `.gs`, jalankan **`setupAppEnvironment`** sekali (menambah kolom `email_musyrif` di sheet Kamar), lalu buat deployment **Versi baru**.
 
 ---
 

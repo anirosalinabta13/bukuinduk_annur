@@ -28,7 +28,7 @@
   async function renderPengguna(el) {
     const list = await API.ambil('pengguna.list');
     el.innerHTML = '<div class="kepala-hal"><h2>Pengguna</h2><button class="btn btn-utama" id="tambah">+ Tambah Pengguna</button></div>' +
-      '<div class="peringatan biru">Guru tidak perlu didaftarkan di sini. Guru otomatis bisa masuk bila email Google di data gurunya cocok, gurunya aktif, dan terdaftar di minimal satu unit.</div>' +
+      '<div class="peringatan biru">Guru dan musyrif tidak perlu didaftarkan di sini. Guru otomatis bisa masuk bila email Google di data gurunya cocok, aktif, dan terdaftar di minimal satu unit. Musyrif otomatis bisa masuk bila Gmail-nya diisi pada kamar (menu Asrama → Gedung & Kamar → Edit kamar).</div>' +
       '<div class="kartu"><div id="tbl"></div></div>';
     UI.tabel(UI.$('#tbl', el), {
       data: list, kosong: 'Belum ada pengguna.',
