@@ -48,6 +48,9 @@
       UI.field({ nama: 'ALAMAT_YAYASAN', label: 'Alamat yayasan', tipe: 'textarea', nilai: p.ALAMAT_YAYASAN, penuh: true }) +
       UI.field({ nama: 'KOTA_TTD', label: 'Kota untuk tanda tangan', nilai: p.KOTA_TTD, placeholder: 'Contoh: Tebing Suluh' }) +
       UI.field({ nama: 'TELEPON', label: 'Telepon', nilai: p.TELEPON }) +
+      '<div class="penuh"><h4 style="margin:8px 0 2px">Aplikasi terhubung</h4><p class="muted kecil" style="margin:0">Alamat halaman SITARA dan SIDAYA (GitHub Pages / Vercel, bukan URL /exec). Bila diisi, tombol <b>Pindah aplikasi</b> muncul di bilah atas.</p></div>' +
+      UI.field({ nama: 'URL_SITARA', label: 'Alamat SITARA', nilai: p.URL_SITARA, placeholder: 'https://…', penuh: true }) +
+      UI.field({ nama: 'URL_SIDAYA', label: 'Alamat SIDAYA', nilai: p.URL_SIDAYA, placeholder: 'https://…', penuh: true }) +
       '</form><div class="kartu-kaki"><button class="btn btn-utama" id="simpan">Simpan</button></div></div>' +
       '<div class="kartu"><div class="kartu-kepala"><h3>Logo</h3></div><div class="kartu-isi tengah">' +
       (p.logo ? '<img src="' + p.logo + '" style="width:120px;height:120px;object-fit:contain;border:1px solid var(--garis);border-radius:6px">' : '<div class="logo-ganti" style="width:120px;height:120px">AN</div>') +
@@ -56,7 +59,7 @@
       const f = UI.$('#f', el);
       UI.proses(UI.$('#simpan', el), async function () {
         const e = UI.cekWajib(f); if (e) throw new Error(e);
-        await API.kirim('pengaturan.simpan', UI.bacaForm(f)); await App.segarkanBoot();
+        await API.kirim('pengaturan.simpan', UI.bacaForm(f)); await App.segarkanBoot(); App.pindahAplikasi && App.pindahAplikasi();
       });
     });
     UI.$('#logo', el).addEventListener('click', async function () {
@@ -66,7 +69,6 @@
         const f = await UI.bacaBerkas(file, { tipe: ['image/png', 'image/jpeg'], labelTipe: 'PNG atau JPG', maks: 300 * 1024, sisi: 256, png: file.type === 'image/png' });
         await API.kirim('pengaturan.logo', { mime: f.mime, base64: f.base64 });
         await App.segarkanBoot();
-        UI.$('#merek-logo').innerHTML = App.boot.logo ? '<img src="' + App.boot.logo + '" alt="logo">' : '';
         App.rute();
       });
     });

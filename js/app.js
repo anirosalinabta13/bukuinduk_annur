@@ -320,8 +320,30 @@ const App = (function () {
     p.textContent = pesan || '';
   }
 
+  /** Menu "Pindah aplikasi": SINAYA, SITARA, SIDAYA. Alamat diisi admin di Pengaturan → Identitas. */
+  const APLIKASI = [
+    ['SINAYA', 'Sistem Induk Data Yayasan', '', 'img/sinaya-96.png'],
+    ['SITARA', 'Administrasi keuangan & kesantrian', 'URL_SITARA', '', 'ST', 'oranye'],
+    ['SIDAYA', 'Dana & anggaran yayasan', 'URL_SIDAYA', '', 'SD', 'hijau']
+  ];
+  function bangunPindahAplikasi() {
+    const pg = (A.boot && A.boot.pengaturan) || {};
+    const ada = APLIKASI.filter(function (a) { return a[2] && /^https:\/\//.test(pg[a[2]] || ''); });
+    UI.$('#tombol-aplikasi').hidden = !ada.length;
+    if (!ada.length) { UI.$('#panel-aplikasi').hidden = true; return; }
+    UI.$('#panel-aplikasi').innerHTML = '<div class="pa-judul">Pindah aplikasi</div>' + APLIKASI.map(function (a) {
+      const ini = !a[2], url = ini ? '' : (pg[a[2]] || '');
+      if (!ini && !/^https:\/\//.test(url)) return '';
+      const ikon = a[3] ? '<img src="' + a[3] + '" alt="">' : '<span class="pa-inisial ' + a[5] + '">' + a[4] + '</span>';
+      const isi = ikon + '<span><b>' + a[0] + '</b><small>' + a[1] + (ini ? ' · sedang dibuka' : '') + '</small></span>';
+      return ini ? '<div class="pa-item ini">' + isi + '</div>'
+        : '<a class="pa-item" href="' + UI.esc(url) + '" target="_blank" rel="noopener">' + isi + '</a>';
+    }).join('') + '<div class="pa-kaki">Masuk otomatis memakai akun Google yang sama, bila akun Anda terdaftar di aplikasi itu.</div>';
+  }
+
   function bangunKerangka() {
     const b = A.boot, p = A.profil;
+    bangunPindahAplikasi();
     document.body.classList.toggle('mode-guru', p.peran === 'guru' || p.peran === 'musyrif');
     UI.$('#nama-pengguna').textContent = p.nama;
     UI.$('#peran-pengguna').textContent = p.label_peran + (p.unit_id ? ' · ' + A.namaUnit(p.unit_id) : '');
@@ -371,11 +393,14 @@ const App = (function () {
     UI.$('#pilih-ta').addEventListener('change', function (e) { A.state.ta_id = e.target.value; A.rute(); });
     UI.$('#pilih-unit').addEventListener('change', function (e) { A.state.unit_id = e.target.value; A.rute(); });
     UI.$('#tombol-notif').addEventListener('click', bukaNotif);
+    UI.$('#tombol-aplikasi').addEventListener('click', function () { const p = UI.$('#panel-aplikasi'); p.hidden = !p.hidden; UI.$('#panel-notif').hidden = true; });
     UI.$('.pengguna').style.cursor = 'pointer';
     UI.$('.pengguna').addEventListener('click', menuAkun);
     document.addEventListener('click', function (e) {
       const panel = UI.$('#panel-notif');
       if (!panel.hidden && !e.target.closest('#panel-notif') && !e.target.closest('#tombol-notif')) panel.hidden = true;
+      const pa = UI.$('#panel-aplikasi');
+      if (!pa.hidden && !e.target.closest('#panel-aplikasi') && !e.target.closest('#tombol-aplikasi')) pa.hidden = true;
     });
   }
 
@@ -426,5 +451,6 @@ const App = (function () {
     } catch (e) { panel.innerHTML = '<div class="kosong">' + UI.esc(e.message) + '</div>'; }
   }
 
+  A.pindahAplikasi = bangunPindahAplikasi;
   return A;
 })();

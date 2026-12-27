@@ -11,6 +11,7 @@ const API = (function () {
   const KUNCI_TOKEN = 'bi_token';
   const KUNCI_PROFIL = 'bi_profil';
   const KUNCI_CFG = 'bi_cfg';
+  const KUNCI_KELUAR = 'bi_keluar';   // ditandai saat pengguna menekan Keluar → tidak login otomatis di tab ini
   let token = localStorage.getItem(KUNCI_TOKEN) || '';
 
   // Aksi BACA: boleh diulang otomatis. CACHE: lewat lapisan Data (SWR + batch).
@@ -169,12 +170,20 @@ const API = (function () {
     const cfg = await ambilConfig();
     if (!cfg.clientId) throw new Error('Google Client ID belum diatur oleh admin. Jalankan setGoogleClientId() di editor Apps Script.');
     await tungguGoogle();
+    let baruKeluar = false;
+    try { baruKeluar = sessionStorage.getItem(KUNCI_KELUAR) === '1'; } catch (e) { /* abaikan */ }
     google.accounts.id.initialize({
       client_id: cfg.clientId,
-      auto_select: false,
+      // Login otomatis: bila browser sudah masuk Gmail yang pernah dipakai di aplikasi ini,
+      // Google langsung mengirim identitasnya tanpa klik. Client ID yang sama dipakai SITARA & SIDAYA.
+      auto_select: !baruKeluar,
       cancel_on_tap_outside: true,
+      use_fedcm_for_prompt: true,
+      itp_support: true,
+      context: 'signin',
       callback: async function (resp) {
         try {
+          try { sessionStorage.removeItem(KUNCI_KELUAR); } catch (e) { /* abaikan */ }
           Data.hapusSemua();
           const minta = [['boot', {}]].concat(sesudahLogin || []);
           const r = await call('auth.login', { credential: resp.credential }, { sesudah: minta });
@@ -186,11 +195,14 @@ const API = (function () {
     });
     elTombol.innerHTML = '';
     google.accounts.id.renderButton(elTombol, { theme: 'filled_blue', size: 'large', text: 'signin_with', shape: 'rectangular', locale: 'id', width: 280 });
+    // One Tap: tawaran masuk sekali klik (atau otomatis). Tidak ditampilkan tepat setelah pengguna menekan Keluar.
+    if (!baruKeluar) { try { google.accounts.id.prompt(); } catch (e) { /* tombol biasa tetap ada */ } }
     return cfg;
   }
 
   async function keluar() {
     try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch (e) { /* abaikan */ }
+    try { sessionStorage.setItem(KUNCI_KELUAR, '1'); } catch (e) { /* abaikan */ }
     hapusSesi();
   }
 

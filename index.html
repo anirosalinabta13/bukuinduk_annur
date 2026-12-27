@@ -93,6 +93,9 @@
           <span class="muted kecil lbl-sel">Unit</span>
           <select id="pilih-unit" title="Unit"></select>
         </div>
+        <button class="tombol-ikon" id="tombol-aplikasi" aria-label="Pindah aplikasi" title="Pindah aplikasi" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>
+        </button>
         <button class="tombol-ikon" id="tombol-notif" aria-label="Notifikasi">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
           <span class="titik" id="jumlah-notif" hidden>0</span>
@@ -104,6 +107,8 @@
       <footer id="footer-bap" class="footer-bap"></footer>
     </div>
   </div>
+
+  <div id="panel-aplikasi" class="panel-aplikasi" hidden></div>
 
   <div id="panel-notif" class="panel-notif" hidden></div>
   <div id="toast-wadah" class="toast-wadah"></div>
