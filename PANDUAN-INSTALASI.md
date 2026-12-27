@@ -274,3 +274,17 @@ Setelah itu musyrif bisa masuk lewat HP dengan Gmail tersebut dan langsung melih
 | `Password authentication is not supported` | Gunakan Personal Access Token (lihat C4) |
 | Dropdown desa kosong | `importWilayah` belum dijalankan (Tahap A4) |
 | "Server sedang sibuk" | Banyak operator menyimpan bersamaan. Tunggu beberapa detik, ulangi |
+
+## Memasang SINAYA di HP seperti aplikasi (v2.6)
+
+SINAYA bisa dipasang di layar utama HP. Setelah dipasang, SINAYA terbuka penuh layar tanpa bilah alamat browser, punya ikon hijau sendiri, dan terbuka lebih cepat. Data tetap selalu diambil langsung dari server.
+
+- **Android (Chrome):** buka SINAYA → ketuk **Lainnya** → **Pasang Aplikasi di HP** → **Pasang**. (Chrome kadang juga menawarkan sendiri lewat pesan "Tambahkan ke layar utama".)
+- **iPhone (Safari):** buka SINAYA di **Safari** → ketuk **Bagikan** → **Tambahkan ke Layar Utama** → **Tambah**.
+- **Guru & musyrif:** ketuk ikon unduh ⤓ di bilah atas.
+
+Syarat: situs dibuka lewat **https** (GitHub Pages dan Vercel sudah otomatis https).
+
+**Pembaruan:** cukup `git push` seperti biasa. Aplikasi yang terpasang selalu mengambil versi terbaru begitu ada sinyal. Tidak perlu memasang ulang.
+
+**Berkas yang terlibat** (wajib ikut ter-upload, di folder utama sejajar `index.html`): `manifest.webmanifest`, `sw.js`, dan folder `img/`.

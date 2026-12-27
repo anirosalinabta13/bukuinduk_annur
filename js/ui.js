@@ -443,7 +443,68 @@ const UI = (function () {
     return hasil;
   }
 
+  // ---------- Penataan layar HP (otomatis untuk semua halaman) ----------
+  const HP = window.matchMedia ? window.matchMedia('(max-width: 640px)') : { matches: false };
+
+  /** Tabel yang tidak muat di layar HP → baris jadi kartu "label: isi". */
+  function tataTabel(t) {
+    const kepala = $$('thead th', t).map(function (th) { return th.textContent.trim(); });
+    // Judul kartu = kolom "Nama …" bila ada, selain itu kolom data pertama.
+    const iNama = kepala.findIndex(function (k) { return /^nama\b/i.test(k); });
+    $$('tbody tr', t).forEach(function (tr) {
+      let i = 0, adaJudul = $(':scope > td.judul-kartu', tr) !== null;
+      $$(':scope > td', tr).forEach(function (td) {
+        const lbl = kepala[i] || '';
+        if (!td.hasAttribute('data-label') && lbl && !td.classList.contains('kosong')) td.setAttribute('data-label', lbl);
+        const cocok = iNama >= 0 ? i === iNama : !td.classList.contains('no');
+        if (!adaJudul && cocok && !td.classList.contains('kosong')) { td.classList.add('judul-kartu'); td.removeAttribute('data-label'); adaJudul = true; }
+        const teks = td.textContent.trim();
+        if ((!teks && !td.querySelector('img,button,input,select,svg')) || teks === '-') td.classList.add('kosong-isi');
+        i += Number(td.getAttribute('colspan') || 1);
+      });
+    });
+    t.classList.remove('tumpuk');
+    if (!HP.matches) return;
+    const wadah = t.parentElement;
+    if (wadah && t.offsetWidth && t.scrollWidth > wadah.clientWidth + 2) t.classList.add('tumpuk');
+  }
+
+  /** Baris filter berisi > 3 isian → di HP hanya kotak pertama yang tampil, sisanya di balik tombol "Filter". */
+  function tataSaring(sr) {
+    if (sr.dataset.siap) return;
+    const isian = $$(':scope > input, :scope > select', sr);
+    if (isian.length <= 3) return;
+    sr.dataset.siap = '1';
+    sr.classList.add('saring-lipat');
+    const tb = el('<button type="button" class="btn saring-tombol" aria-expanded="false">Filter <span class="jml" hidden></span></button>');
+    isian[0].insertAdjacentElement('afterend', tb);
+    const hitung = function () {
+      const n = isian.slice(1).filter(function (x) { return x.tagName === 'SELECT' ? x.value !== '' : x.value.trim() !== ''; }).length;
+      const j = $('.jml', tb); j.textContent = n; j.hidden = !n;
+    };
+    tb.addEventListener('click', function () { const b = sr.classList.toggle('buka'); tb.setAttribute('aria-expanded', b ? 'true' : 'false'); });
+    sr.addEventListener('change', hitung); sr.addEventListener('input', hitung);
+    hitung();
+  }
+
+  let antreTata = 0;
+  function tataHp() {
+    if (antreTata) return;
+    antreTata = requestAnimationFrame(function () {
+      antreTata = 0;
+      $$('.saring').forEach(tataSaring);
+      $$('table.tbl').forEach(tataTabel);
+    });
+  }
+  if (typeof MutationObserver !== 'undefined') {
+    const mulai = function () { new MutationObserver(tataHp).observe(document.body, { childList: true, subtree: true }); tataHp(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mulai); else mulai();
+    let tunda = 0;
+    window.addEventListener('resize', function () { clearTimeout(tunda); tunda = setTimeout(tataHp, 150); });
+  }
+
   return {
+    tataHp: tataHp,
     bertahap: bertahap,
     esc: esc, $: $, $$: $$, el: el, tgl: tgl, angka: angka, hariIni: hariIni, toast: toast, galat: galat, pil: pil, proses: proses,
     modal: modal, konfirmasi: konfirmasi, tabel: tabel, field: field, bacaForm: bacaForm, cekWajib: cekWajib, tabs: tabs, skeleton: skeleton,

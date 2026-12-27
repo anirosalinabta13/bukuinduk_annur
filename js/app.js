@@ -360,6 +360,8 @@ const App = (function () {
       });
     });
     UI.$('#menu').innerHTML = h;
+    bangunNavBawah();
+    aturTombolPasang();
     isiKonteks();
     tandaiMenu(halamanAktif);
     // Footer status periode BAP
@@ -380,16 +382,96 @@ const App = (function () {
     }).join('');
     selUnit.disabled = p.peran !== 'yayasan';
     UI.$('.pilih-konteks').style.display = p.peran === 'asrama' ? 'none' : '';
+    document.body.classList.toggle('tanpa-konteks', p.peran === 'asrama');
   }
 
   function tandaiMenu(kunci) {
     UI.$$('#menu a').forEach(function (a) { a.classList.toggle('aktif', a.dataset.menu === kunci); });
+    tandaiNavBawah(kunci);
+  }
+
+  // ---------- Menu bawah (layar HP) ----------
+  const IKON = {
+    beranda: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+    siswa: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.6c2.3.3 3.9 2 4.5 4.9"/>',
+    rombel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',
+    guru: '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c.9-4 3.7-6 7-6s6.1 2 7 6"/><path d="M9.5 14.5L12 17l2.5-2.5"/>',
+    kamar: '<path d="M3 18V8M3 14h18v4M21 18v-6a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>',
+    penempatan: '<path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/><path d="M9 21v-5h6v5M9 8h.01M15 8h.01M9 12h.01M15 12h.01"/>',
+    lainnya: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
+  };
+  const NAV_BAWAH = {
+    yayasan: [['beranda', 'Beranda', 'beranda'], ['siswa', 'Siswa', 'siswa'], ['rombel', 'Rombel', 'rombel'], ['guru', 'GTK', 'guru']],
+    unit: [['beranda', 'Beranda', 'beranda'], ['siswa', 'Siswa', 'siswa'], ['rombel', 'Rombel', 'rombel'], ['guru', 'GTK', 'guru']],
+    asrama: [['beranda', 'Beranda', 'beranda'], ['siswa', 'Siswa', 'siswa'], ['asrama', 'Kamar', 'kamar'], ['asrama/penempatan', 'Penempatan', 'penempatan']]
+  };
+  function bangunNavBawah() {
+    const nav = UI.$('#nav-bawah'), daftar = NAV_BAWAH[A.peran()];
+    document.body.classList.toggle('ada-nav-bawah', !!daftar);
+    if (!daftar) { nav.hidden = true; nav.innerHTML = ''; return; }
+    const ikon = function (n) { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IKON[n] + '</svg>'; };
+    nav.innerHTML = daftar.map(function (d) {
+      return '<a href="#/' + d[0] + '" data-nav="' + d[0] + '">' + ikon(d[2]) + '<span>' + d[1] + '</span></a>';
+    }).join('') + '<button type="button" data-nav="lainnya" id="nav-lainnya">' + ikon('lainnya') + '<span>Lainnya</span></button>';
+    nav.hidden = false;
+    UI.$('#nav-lainnya').addEventListener('click', function () { UI.$('#sidebar').classList.add('buka'); UI.$('#tirai').hidden = false; });
+    tandaiNavBawah(halamanAktif);
+  }
+  function tandaiNavBawah(kunci) {
+    const nav = UI.$('#nav-bawah');
+    if (!nav || nav.hidden) return;
+    const k = String(kunci || '');
+    // Cocokkan halaman ke tombol: 'siswa/detail/..' → Siswa; 'asrama/penempatan' → Penempatan; sisanya → Lainnya.
+    let cocok = '';
+    UI.$$('a[data-nav]', nav).forEach(function (a) {
+      const n = a.dataset.nav;
+      if ((k === n || k.indexOf(n + '/') === 0) && n.length > cocok.length) cocok = n;
+    });
+    if (cocok === 'siswa' && /^siswa\/(import|mutasi)/.test(k)) cocok = '';
+    UI.$$('[data-nav]', nav).forEach(function (a) { a.classList.toggle('aktif', a.dataset.nav === (cocok || 'lainnya')); });
+  }
+
+  // ---------- Pasang sebagai aplikasi (PWA) ----------
+  let tawaranPasang = null;
+  const terpasang = function () {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  };
+  const iPhone = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function aturTombolPasang() {
+    const bisa = !terpasang() && !!(tawaranPasang || iPhone);
+    const b = UI.$('#tombol-pasang'), ba = UI.$('#tombol-pasang-atas');
+    if (b) b.hidden = !bisa;
+    // Guru & musyrif tidak punya menu samping → tombol pasang di bilah atas.
+    if (ba) ba.hidden = !bisa || !document.body.classList.contains('mode-guru');
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); tawaranPasang = e; aturTombolPasang(); });
+  window.addEventListener('appinstalled', function () { tawaranPasang = null; aturTombolPasang(); UI.toast && UI.toast('SINAYA terpasang di layar utama.'); });
+  function pasangAplikasi() {
+    UI.$('#sidebar').classList.remove('buka'); UI.$('#tirai').hidden = true;
+    if (tawaranPasang) {
+      tawaranPasang.prompt();
+      tawaranPasang.userChoice.finally(function () { tawaranPasang = null; aturTombolPasang(); });
+      return;
+    }
+    UI.modal({
+      judul: 'Pasang SINAYA di iPhone',
+      isi: '<ol class="langkah-pasang">' +
+        '<li>Buka halaman ini di <b>Safari</b>.</li>' +
+        '<li>Ketuk tombol <b>Bagikan</b> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px"><path d="M12 3v13"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> di bawah layar.</li>' +
+        '<li>Pilih <b>Tambahkan ke Layar Utama</b>, lalu ketuk <b>Tambah</b>.</li></ol>' +
+        '<p class="muted kecil">Setelah itu buka SINAYA dari ikon hijau di layar utama — tampil penuh seperti aplikasi.</p>'
+    });
+  }
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { /* tetap jalan tanpa PWA */ }); });
   }
 
   function ikatTopbar() {
     UI.$('#tombol-burger').addEventListener('click', function () { UI.$('#sidebar').classList.add('buka'); UI.$('#tirai').hidden = false; });
     UI.$('#tirai').addEventListener('click', function () { UI.$('#sidebar').classList.remove('buka'); UI.$('#tirai').hidden = true; });
     UI.$('#tombol-keluar').addEventListener('click', A.keluar);
+    UI.$('#tombol-pasang').addEventListener('click', pasangAplikasi);
+    UI.$('#tombol-pasang-atas').addEventListener('click', pasangAplikasi);
     UI.$('#pilih-ta').addEventListener('change', function (e) { A.state.ta_id = e.target.value; A.rute(); });
     UI.$('#pilih-unit').addEventListener('change', function (e) { A.state.unit_id = e.target.value; A.rute(); });
     UI.$('#tombol-notif').addEventListener('click', bukaNotif);
