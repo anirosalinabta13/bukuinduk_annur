@@ -28,7 +28,7 @@
         { judul: 'Gedung', field: 'gedung' }, { judul: 'Jenis', isi: function (r) { return UI.pil(r.jenis, r.jenis === 'Putri' ? 'biru' : 'navy'); } },
         { judul: 'Kamar', field: 'kamar', kelas: 'angka-sel' }, { judul: 'Kapasitas', field: 'kapasitas', kelas: 'angka-sel' },
         { judul: 'Terisi', field: 'terisi', kelas: 'angka-sel' }, { judul: 'Sisa', field: 'sisa', kelas: 'angka-sel' },
-        { judul: 'Kamar Penuh', isi: function (r) { return r.penuh ? UI.pil(r.penuh + ' penuh', 'merah') : '-'; } }
+        { judul: 'Penuh', kelas: 'angka-sel', isi: function (r) { return r.penuh ? UI.pil(r.penuh, 'merah') : '0'; } }
       ]
     });
   }

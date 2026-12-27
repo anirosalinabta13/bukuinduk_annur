@@ -421,7 +421,7 @@ const UI = (function () {
         '<div class="bar"><span class="s-mukim" style="width:' + (r.mukim / maks * 100) + '%" title="Mukim: ' + r.mukim + '"></span>' +
         '<span class="s-non" style="width:' + (r.non_mukim / maks * 100) + '%" title="Non Mukim: ' + r.non_mukim + '"></span></div>' +
         '<div class="num kanan">' + angka(t) + '</div></div>';
-    }).join('') + '<div class="legenda"><span><i style="background:var(--oranye)"></i>Mukim</span><span><i style="background:var(--navy)"></i>Non Mukim</span></div></div>';
+    }).join('') + '<div class="legenda"><span><i style="background:var(--emas)"></i>Mukim</span><span><i style="background:var(--oranye)"></i>Non Mukim</span></div></div>';
   }
 
   /**
@@ -456,6 +456,7 @@ const UI = (function () {
       $$(':scope > td', tr).forEach(function (td) {
         const lbl = kepala[i] || '';
         if (!td.hasAttribute('data-label') && lbl && !td.classList.contains('kosong')) td.setAttribute('data-label', lbl);
+        if (/^aksi$/i.test(lbl)) td.classList.add('aksi-kartu');
         const cocok = iNama >= 0 ? i === iNama : !td.classList.contains('no');
         if (!adaJudul && cocok && !td.classList.contains('kosong')) { td.classList.add('judul-kartu'); td.removeAttribute('data-label'); adaJudul = true; }
         const teks = td.textContent.trim();
@@ -463,10 +464,65 @@ const UI = (function () {
         i += Number(td.getAttribute('colspan') || 1);
       });
     });
+    // Tabel angka (rekap): tetap tabel, dipadatkan; tidak dijadikan daftar.
+    if (t.dataset.angka === undefined) t.dataset.angka = tabelAngka(t) ? '1' : '0';
+    if (t.dataset.angka === '1') {
+      t.classList.add('tabel-angka'); t.classList.remove('tumpuk');
+      const th0 = $('thead th', t);
+      if (th0 && /^no$/i.test(th0.textContent.trim())) {
+        th0.classList.add('th-no');
+        $$('tfoot tr', t).forEach(function (tr) { const d = tr.firstElementChild; if (d && !d.textContent.trim() && !d.getAttribute('colspan')) d.classList.add('no'); });
+      }
+      return;
+    }
     t.classList.remove('tumpuk');
     if (!HP.matches) return;
     const wadah = t.parentElement;
-    if (wadah && t.offsetWidth && t.scrollWidth > wadah.clientWidth + 2) t.classList.add('tumpuk');
+    if (wadah && t.offsetWidth && t.scrollWidth > wadah.clientWidth + 2) { t.classList.add('tumpuk'); $$('tbody tr', t).forEach(jadikanDaftar); }
+  }
+
+  /** ≥ 60 % sel (di luar 2 kolom pertama) berisi angka → tabel rekap. */
+  function tabelAngka(t) {
+    let n = 0, a = 0;
+    $$('tbody tr', t).forEach(function (tr) {
+      $$(':scope > td', tr).slice(2).forEach(function (td) {
+        const x = td.textContent.trim(); if (!x) return; n++;
+        if (/^-?[\d.,%]+$/.test(x)) a++;
+      });
+    });
+    return n >= 4 && a / n >= 0.6;
+  }
+
+  const SVG_KANAN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  const SVG_BAWAH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  /** Teks sel dengan spasi di antara bagian-bagiannya (mis. NIS dan NISN tidak menempel). */
+  function teksSel(td) {
+    const bagian = [], w = document.createTreeWalker(td, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) { const t = w.currentNode.nodeValue.replace(/\s+/g, ' ').trim(); if (t) bagian.push(t); }
+    return bagian.join(' ');
+  }
+  /** Baris → item daftar: nama + ringkasan 1 baris + ikon detail. */
+  function jadikanDaftar(tr) {
+    if (tr.dataset.daftar) return;
+    const judul = $(':scope > td.judul-kartu', tr);
+    if (!judul) return;
+    tr.dataset.daftar = '1';
+    const ringkas = [];
+    $$(':scope > td', tr).forEach(function (td) {
+      if (td === judul || td.classList.contains('no') || td.classList.contains('aksi-kartu') || td.classList.contains('kosong-isi')) return;
+      const x = teksSel(td);
+      if (x && x.length <= 26 && ringkas.length < 4 && ringkas.indexOf(x) < 0) ringkas.push(x);
+    });
+    if (ringkas.length) judul.appendChild(el('<div class="ringkas">' + esc(ringkas.join(' · ')) + '</div>'));
+    // Ikon: ke halaman detail bila ada tautan "Detail", selain itu buka rincian di tempat.
+    const lnk = $$('a[href^="#/"]', tr).find(function (a) { return /^detail$/i.test(a.textContent.trim()) || /\/detail\//.test(a.getAttribute('href')); });
+    let ikon;
+    if (lnk) ikon = el('<a class="ikon-detail" href="' + esc(lnk.getAttribute('href')) + '" aria-label="Lihat detail">' + SVG_KANAN + '</a>');
+    else {
+      ikon = el('<button type="button" class="ikon-detail buka-tutup" aria-label="Lihat rincian" aria-expanded="false">' + SVG_BAWAH + '</button>');
+      ikon.addEventListener('click', function (ev) { ev.stopPropagation(); const b = tr.classList.toggle('terbuka'); ikon.setAttribute('aria-expanded', b ? 'true' : 'false'); });
+    }
+    judul.appendChild(ikon);
   }
 
   /** Baris filter berisi > 3 isian → di HP hanya kotak pertama yang tampil, sisanya di balik tombol "Filter". */

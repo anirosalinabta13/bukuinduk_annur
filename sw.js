@@ -5,7 +5,7 @@
  * - Selalu coba ambil versi terbaru dari internet dulu; salinan simpanan hanya dipakai
  *   bila sedang tidak ada sinyal. Jadi setiap pembaruan (git push) langsung sampai.
  */
-const VERSI = 'sinaya-v1';
+const VERSI = 'sinaya-v4';
 const KERANGKA = ['./', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/config.js', 'js/api.js', 'js/ui.js', 'js/app.js', 'js/hal-beranda.js', 'js/hal-lembaga.js', 'js/hal-rombel.js',
   'js/hal-siswa.js', 'js/hal-guru.js', 'js/hal-asrama.js', 'js/hal-bap.js', 'js/hal-pengaturan.js', 'js/hal-musyrif.js',
