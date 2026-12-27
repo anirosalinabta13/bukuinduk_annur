@@ -1,4 +1,4 @@
-# Panduan Instalasi — Buku Induk An-Nur
+# Panduan Instalasi — SINAYA (Sistem Induk Data Yayasan)
 
 Panduan ini untuk operator yang belum pernah memakai Apps Script atau GitHub. Ikuti urutannya. Setiap tahap punya tanda "berhasil", jadi jangan lanjut sebelum tanda itu muncul.
 

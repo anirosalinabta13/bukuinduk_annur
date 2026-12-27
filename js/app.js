@@ -164,7 +164,7 @@ const App = (function () {
       halamanAktif = r.kunci;
       if (!h) { konten.innerHTML = '<div class="kartu"><div class="kosong">Halaman tidak tersedia untuk peran Anda.</div></div>'; return; }
       UI.$('#judul-hal').textContent = typeof h.judul === 'function' ? h.judul() : h.judul;
-      document.title = UI.$('#judul-hal').textContent + ' — Buku Induk An-Nur';
+      document.title = UI.$('#judul-hal').textContent + ' — SINAYA';
       Data.mulaiHalaman();
       (h.muat ? h.muat(r.param) : []).forEach(function (x) { API.ambil(x[0], x[1]).catch(function () { }); });
       const wadah = document.createElement('div');
@@ -307,9 +307,8 @@ const App = (function () {
 
   /** Logo & nama yayasan dari kunjungan sebelumnya → tampil seketika tanpa menunggu server. */
   function identitasMasuk() {
-    let logo = '', yys = '';
-    try { logo = localStorage.getItem('bi_logo') || ''; yys = localStorage.getItem('bi_yys') || ''; } catch (e) { /* abaikan */ }
-    if (logo) UI.$('#masuk-logo').innerHTML = '<img class="logo" src="' + logo + '" alt="Logo yayasan">';
+    let yys = '';
+    try { yys = localStorage.getItem('bi_yys') || ''; } catch (e) { /* abaikan */ }
     if (yys) UI.$('#masuk-yayasan').textContent = yys;
     UI.$('#masuk-kaki').textContent = '© ' + new Date().getFullYear() + ' ' + (yys || 'Yayasan Pondok Pesantren An-Nur Tebing Suluh');
   }
@@ -327,7 +326,6 @@ const App = (function () {
     UI.$('#nama-pengguna').textContent = p.nama;
     UI.$('#peran-pengguna').textContent = p.label_peran + (p.unit_id ? ' · ' + A.namaUnit(p.unit_id) : '');
     UI.$('#merek-yayasan').textContent = b.pengaturan.NAMA_YAYASAN || 'Yayasan An-Nur';
-    UI.$('#merek-logo').innerHTML = b.logo ? '<img src="' + b.logo + '" alt="logo">' : '';
     // Menu
     let h = '';
     MENU.forEach(function (g) {

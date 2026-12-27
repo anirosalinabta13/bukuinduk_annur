@@ -36,6 +36,8 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; }
 .masuk-merek { display: flex; align-items: center; gap: 14px; }
 .masuk-merek .logo, .masuk-merek .logo-ganti { width: 52px; height: 52px; margin: 0; }
 .masuk-merek .logo { object-fit: contain; background: var(--putih); border-radius: var(--r); padding: 4px; }
+.masuk-merek .logo-sinaya { width: 52px; height: 52px; display: block; }
+.kartu-masuk .logo-masuk { display: block; width: 260px; max-width: 100%; height: auto; margin: 0 0 18px; }
 .masuk-app { color: var(--putih); font-weight: 700; font-size: 17px; }
 .masuk-yys { font-size: 12.5px; color: var(--teks-3); margin-top: 2px; }
 .masuk-isi { margin: auto 0; padding: 40px 0; max-width: 480px; }
@@ -80,7 +82,7 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; }
 .app { display: flex; min-height: 100vh; }
 .sidebar { width: var(--sidebar); background: var(--navy); color: #CBD5E1; position: fixed; top: 0; bottom: 0; left: 0; overflow-y: auto; z-index: 30; transition: transform .2s; }
 .sidebar .merek { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--navy-2); min-height: var(--topbar); }
-.sidebar .merek img { width: 32px; height: 32px; object-fit: contain; background: var(--putih); border-radius: 4px; }
+.sidebar .merek img { width: 32px; height: 32px; object-fit: contain; display: block; }
 .sidebar .merek .nm { color: var(--putih); font-weight: 600; font-size: 14px; line-height: 1.2; }
 .sidebar .merek .nm small { display: block; color: var(--teks-3); font-weight: 400; font-size: 11px; }
 .menu { padding: 8px 0 24px; }

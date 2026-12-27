@@ -6,5 +6,5 @@
  * ============================================================
  */
 window.APP_CONFIG = {
-  GAS_URL: 'https://script.google.com/macros/s/AKfycbzGcu25CqlR6GeSn9YiHMvvFKszov0fD7BlNbMwiqxoKe43gvFPDiMkvE4Wad1OHs7tzg/exec'
+  GAS_URL: 'https://script.google.com/macros/s/AKfycbxpkXukngjDu81RCdkxt6fiyNOh_VbCNo6DDcYQ1tPH11laPJ-zLcojjPvnDf28xMPuGg/exec'
 };

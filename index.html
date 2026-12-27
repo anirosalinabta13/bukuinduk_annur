@@ -4,9 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Buku Induk An-Nur</title>
-  <meta name="description" content="Buku Induk data siswa/santri dan guru Yayasan Pondok Pesantren An-Nur Tebing Suluh">
+  <title>SINAYA — Sistem Induk Data Yayasan</title>
+  <meta name="description" content="SINAYA (Sistem Induk Data Yayasan): buku induk data siswa/santri dan guru Yayasan Pondok Pesantren An-Nur Tebing Suluh">
   <meta name="theme-color" content="#0F172A">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="img/sinaya-192.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,8 +20,8 @@
 <body>
   <!-- Layar memuat -->
   <div id="layar-muat" class="layar-muat">
-    <div class="pemutar"></div>
-    <div>Memuat Buku Induk An-Nur…</div>
+    <img src="img/sinaya-96.png" alt="" width="56" height="56" style="margin-bottom:4px"><div class="pemutar"></div>
+    <div>Memuat SINAYA…</div>
   </div>
 
   <!-- Layar masuk -->
@@ -26,15 +29,15 @@
     <!-- Panel identitas (desktop: kiri; HP: ringkas di atas) -->
     <aside class="masuk-identitas">
       <div class="masuk-merek">
-        <div id="masuk-logo"><div class="logo-ganti">AN</div></div>
+        <div id="masuk-logo"><img class="logo-sinaya" src="img/sinaya-96.png" alt="Logo SINAYA" width="52" height="52"></div>
         <div>
-          <div class="masuk-app">Buku Induk An-Nur</div>
+          <div class="masuk-app">SINAYA</div>
           <div class="masuk-yys" id="masuk-yayasan">Yayasan Pondok Pesantren An-Nur Tebing Suluh</div>
         </div>
       </div>
       <div class="masuk-isi">
-        <h2>Satu data induk untuk seluruh unit yayasan</h2>
-        <p>Data siswa, santri, dan guru tersimpan terpusat, terekap otomatis, dan siap untuk Berita Acara Pendataan.</p>
+        <h2>Sistem Induk Data Yayasan</h2>
+        <p>Satu data induk untuk seluruh unit yayasan. Data siswa, santri, dan guru tersimpan terpusat, terekap otomatis, dan siap untuk Berita Acara Pendataan.</p>
         <ul class="masuk-unit" aria-label="Unit pendidikan">
           <li>RA</li><li>SMP</li><li>MA</li><li>SMK</li><li>STIQ</li><li>MADIN</li>
         </ul>
@@ -50,6 +53,7 @@
     <!-- Panel masuk -->
     <main class="masuk-panel">
       <div class="kartu-masuk">
+        <img class="logo-masuk" src="img/sinaya-logo.png" alt="SINAYA — Sistem Induk Data Yayasan" width="260" height="80">
         <h1>Masuk</h1>
         <p class="sub">Gunakan akun Google (Gmail) yang sudah didaftarkan oleh admin yayasan.</p>
         <div id="tombol-google"></div>
@@ -69,8 +73,8 @@
   <div id="layar-app" class="app" hidden>
     <aside id="sidebar" class="sidebar">
       <div class="merek">
-        <span id="merek-logo"></span>
-        <div class="nm">Buku Induk An-Nur<small id="merek-yayasan">Yayasan An-Nur</small></div>
+        <span id="merek-logo"><img src="img/sinaya-96.png" alt="SINAYA" width="32" height="32"></span>
+        <div class="nm">SINAYA<small id="merek-yayasan">Yayasan An-Nur</small></div>
       </div>
       <nav id="menu" class="menu"></nav>
     </aside>

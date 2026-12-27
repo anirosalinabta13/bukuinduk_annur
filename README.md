@@ -1,6 +1,6 @@
-# Buku Induk An-Nur
+# SINAYA — Sistem Induk Data Yayasan
 
-Aplikasi data terpusat siswa/santri dan guru Yayasan Pondok Pesantren An-Nur Tebing Suluh untuk 6 unit: RA, SMP, MA, SMK, STIQ, dan MADIN.
+SINAYA (dulu bernama Buku Induk An-Nur) adalah aplikasi data terpusat siswa/santri dan guru Yayasan Pondok Pesantren An-Nur Tebing Suluh untuk 6 unit: RA, SMP, MA, SMK, STIQ, dan MADIN.
 
 - **Frontend**: HTML/CSS/JS vanilla di GitHub Pages (repositori ini).
 - **Backend**: Google Apps Script sebagai REST API JSON (kode `.gs` tidak disimpan di repositori ini).
