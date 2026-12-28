@@ -5,11 +5,11 @@
   const PENDIDIKAN = ['SD/MI', 'SMP/MTs', 'SMA/MA/SMK', 'Pesantren', 'D1', 'D2', 'D3', 'D4', 'S1', 'S2', 'S3'];
   const TAB = [{ id: 'biodata', label: 'Biodata' }, { id: 'alamat', label: 'Alamat' }, { id: 'kepegawaian', label: 'Kepegawaian' }, { id: 'rekening', label: 'Rekening' }, { id: 'berkas', label: 'Berkas' }];
 
-  window.KOLOM_IMPORT_GURU = ['nama_lengkap', 'gelar_depan', 'gelar_belakang', 'jenis_kelamin', 'no_hp', 'email_google', 'tempat_lahir', 'tanggal_lahir', 'pendidikan_terakhir', 'tmt'];
+  window.KOLOM_IMPORT_GURU = ['niy', 'nama_lengkap', 'gelar_depan', 'gelar_belakang', 'jenis_kelamin', 'no_hp', 'email_google', 'tempat_lahir', 'tanggal_lahir', 'pendidikan_terakhir', 'tmt'];
   window.TemplateGuru = function () {
     UI.unduhTemplate('Template_Import_Guru.xlsx', window.KOLOM_IMPORT_GURU,
-      [['Muhammad Ali', 'Ust.', 'S.Pd.I', 'L', '081234567890', 'ali.contoh@gmail.com', 'Kampar', '1990-01-15', 'S1', '2018-07-01']],
-      [['Kolom', 'Keterangan'], ['nama_lengkap', 'Wajib, tanpa gelar'], ['jenis_kelamin', 'L atau P (wajib)'], ['no_hp', 'No. WA, dipakai untuk mencegah data ganda'],
+      [['NIY.2018.001', 'Muhammad Ali', 'Ust.', 'S.Pd.I', 'L', '081234567890', 'ali.contoh@gmail.com', 'Kampar', '1990-01-15', 'S1', '2018-07-01']],
+      [['Kolom', 'Keterangan'], ['niy', 'Nomor Induk Yayasan (opsional, tidak boleh sama antar guru)'], ['nama_lengkap', 'Wajib, tanpa gelar'], ['jenis_kelamin', 'L atau P (wajib)'], ['no_hp', 'No. WA, dipakai untuk mencegah data ganda'],
         ['email_google', 'Email Gmail untuk masuk aplikasi'], ['tanggal_lahir, tmt', 'Format 1990-01-15 atau 15/01/1990']]);
   };
 
@@ -30,6 +30,8 @@
     if (tab === 'alamat') return '<div class="form-grid" data-alamat></div><div class="form-grid mt">' +
       UI.field({ nama: 'alamat_jalan', label: 'Jalan / dusun / RT RW', nilai: g.alamat_jalan, disabled: ro, penuh: true }) + '</div>';
     if (tab === 'kepegawaian') return '<div class="form-grid">' +
+      UI.field({ nama: 'niy', label: 'NIY (Nomor Induk Yayasan)', nilai: g.niy, disabled: ro || !admin, penuh: true,
+        bantuan: admin ? 'Diisi admin. Tidak boleh sama antar guru.' : 'Diisi oleh admin yayasan.' }) +
       UI.field({ nama: 'pendidikan_terakhir', label: 'Pendidikan terakhir', tipe: 'select', opsi: PENDIDIKAN, nilai: g.pendidikan_terakhir, disabled: ro }) +
       UI.field({ nama: 'tmt', label: 'TMT (mulai bertugas)', tipe: 'date', nilai: g.tmt, disabled: ro }) + '</div>';
     if (tab === 'rekening') return '<div class="form-grid">' +
@@ -73,7 +75,7 @@
     const unitId = App.unitKerja();
     el.innerHTML = '<div class="kepala-hal"><h2>Daftar Guru' + (unitId ? ' — ' + esc(App.namaUnit(unitId)) : '') + '</h2>' +
       '<a class="btn" href="#/guru/import">Import Excel</a><a class="btn btn-utama" href="#/guru/daftarkan">+ Daftarkan Guru</a></div>' +
-      '<div class="kartu"><div class="saring"><input type="search" id="cari" placeholder="Cari nama / no. WA"><select id="f-jk"><option value="">L/P</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>' +
+      '<div class="kartu"><div class="saring"><input type="search" id="cari" placeholder="Cari nama / NIY / no. WA"><select id="f-jk"><option value="">L/P</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>' +
       '<select id="f-status"><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option><option value="">Semua</option></select>' +
       '<select id="f-lengkap"><option value="">Kelengkapan</option><option value="100">Lengkap 100%</option><option value="kurang">Belum lengkap</option></select></div>' +
       '<div class="kartu-kepala" style="border-bottom:0;padding-bottom:0"><span class="muted kecil spasi" id="info"></span><button class="btn btn-kecil" id="unduh">Unduh Excel</button></div><div id="tbl"></div></div>';
@@ -81,7 +83,7 @@
     const tbl = UI.tabel(UI.$('#tbl', el), {
       data: [], kosong: 'Belum ada guru terdaftar.',
       kolom: [
-        { judul: 'Nama & Gelar', isi: function (g) { return '<a href="#/guru/detail/' + g.guru_id + '"><b>' + esc(g.nama) + '</b></a><div class="kecil muted">' + esc(g.email_google || 'email belum diisi') + '</div>'; } },
+        { judul: 'Nama & Gelar', isi: function (g) { return '<a href="#/guru/detail/' + g.guru_id + '"><b>' + esc(g.nama) + '</b></a><div class="kecil muted">' + (g.niy ? 'NIY ' + esc(g.niy) + ' · ' : '') + esc(g.email_google || 'email belum diisi') + '</div>'; } },
         { judul: 'L/P', field: 'jenis_kelamin' },
         { judul: 'No. WA', isi: function (g) { return '<span class="num">' + esc(g.no_hp || '-') + '</span>'; } },
         { judul: 'Unit Mengajar', isi: function (g) { return g.units.map(function (u) { return '<span class="lencana' + (u === unitId ? ' oranye' : '') + '">' + esc(u) + '</span>'; }).join('') || '-'; } },
@@ -101,7 +103,7 @@
       const q = UI.$('#cari', el).value.toLowerCase(), jk = UI.$('#f-jk', el).value, st = UI.$('#f-status', el).value, lk = UI.$('#f-lengkap', el).value;
       hasil = list.filter(function (g) {
         return (!unitId || g.units.indexOf(unitId) >= 0) && (!jk || g.jenis_kelamin === jk) && (!st || g.status === st) &&
-          (!q || (g.nama + ' ' + g.no_hp).toLowerCase().indexOf(q) >= 0) && (!lk || (lk === '100' ? g.kelengkapan >= 100 : g.kelengkapan < 100));
+          (!q || (g.nama + ' ' + g.no_hp + ' ' + (g.niy || '')).toLowerCase().indexOf(q) >= 0) && (!lk || (lk === '100' ? g.kelengkapan >= 100 : g.kelengkapan < 100));
       });
       tbl.setData(hasil);
       UI.$('#info', el).textContent = hasil.length + ' guru';
@@ -110,7 +112,7 @@
     saring();
     UI.$('#unduh', el).addEventListener('click', function () {
       UI.unduhExcel('Data_Guru_' + (unitId || 'Yayasan') + '.xlsx', hasil.map(function (g) { return Object.assign({}, g, { unit: g.units.join(', ') }); }),
-        [['nama', 'Nama & Gelar'], ['jenis_kelamin', 'L/P'], ['no_hp', 'No. WA'], ['email_google', 'Email'], ['pendidikan_terakhir', 'Pendidikan'], ['tmt', 'TMT'], ['unit', 'Unit Mengajar'], ['kelengkapan', 'Kelengkapan (%)'], ['status', 'Status']], 'Guru');
+        [['niy', 'NIY'], ['nama', 'Nama & Gelar'], ['jenis_kelamin', 'L/P'], ['no_hp', 'No. WA'], ['email_google', 'Email'], ['pendidikan_terakhir', 'Pendidikan'], ['tmt', 'TMT'], ['unit', 'Unit Mengajar'], ['kelengkapan', 'Kelengkapan (%)'], ['status', 'Status']], 'Guru');
     });
   }
 
@@ -124,11 +126,12 @@
     const unitId = App.perluUnit(el, 'Daftarkan Guru');
     if (!unitId) return;
     el.innerHTML = '<div class="kepala-hal"><h2>Daftarkan Guru ke ' + esc(App.namaUnit(unitId)) + '</h2></div>' +
-      '<div class="kartu"><div class="kartu-kepala"><h3>1. Cari di data yayasan</h3></div><div class="kartu-isi"><div class="baris"><input type="search" id="q" placeholder="Nama, no. WA, atau email (min. 3 huruf)" style="flex:1"><button class="btn btn-navy" id="cari">Cari</button></div><div id="hasil" class="mt"></div></div></div>' +
+      '<div class="kartu"><div class="kartu-kepala"><h3>1. Cari di data yayasan</h3></div><div class="kartu-isi"><div class="baris"><input type="search" id="q" placeholder="Nama, NIY, no. WA, atau email (min. 3 huruf)" style="flex:1"><button class="btn btn-navy" id="cari">Cari</button></div><div id="hasil" class="mt"></div></div></div>' +
       '<div class="kartu"><div class="kartu-kepala"><h3>2. Belum ada? Buat data guru baru</h3></div><form class="kartu-isi form-grid" id="baru">' +
       UI.field({ nama: 'nama_lengkap', label: 'Nama lengkap (tanpa gelar)', wajib: true, penuh: true }) +
       UI.field({ nama: 'jenis_kelamin', label: 'Jenis kelamin', tipe: 'select', wajib: true, opsi: [['L', 'Laki-laki'], ['P', 'Perempuan']] }) +
       UI.field({ nama: 'no_hp', label: 'No. WA', tipe: 'tel', wajib: true }) +
+      UI.field({ nama: 'niy', label: 'NIY (opsional)', placeholder: 'Nomor Induk Yayasan' }) +
       UI.field({ nama: 'email_google', label: 'Email Google (Gmail)', tipe: 'email', penuh: true, bantuan: 'Guru otomatis bisa masuk aplikasi dengan email ini untuk melengkapi profilnya.' }) +
       '</form><div class="kartu-kaki"><button class="btn btn-utama" id="simpan-baru">Buat & Daftarkan</button></div></div>';
     async function cari() {
@@ -138,7 +141,7 @@
         const list = await API.ambil('guru.cari', { q: q });
         w.innerHTML = list.length ? '<table class="tbl"><thead><tr><th>Nama</th><th>L/P</th><th>No. WA</th><th>Unit</th><th></th></tr></thead><tbody>' + list.map(function (g) {
           const sudah = g.units.indexOf(unitId) >= 0;
-          return '<tr><td><b>' + esc(g.nama) + '</b></td><td>' + g.jenis_kelamin + '</td><td class="num">' + esc(g.no_hp) + '</td><td>' + (g.units.map(function (u) { return '<span class="lencana">' + esc(u) + '</span>'; }).join('') || '-') + '</td><td class="kanan">' +
+          return '<tr><td><b>' + esc(g.nama) + '</b>' + (g.niy ? '<div class="kecil muted">NIY ' + esc(g.niy) + '</div>' : '') + '</td><td>' + g.jenis_kelamin + '</td><td class="num">' + esc(g.no_hp) + '</td><td>' + (g.units.map(function (u) { return '<span class="lencana">' + esc(u) + '</span>'; }).join('') || '-') + '</td><td class="kanan">' +
             (sudah ? UI.pil('Sudah terdaftar', 'hijau') : '<button class="btn btn-kecil btn-utama" data-daftar="' + g.guru_id + '">Daftarkan ke ' + esc(App.namaUnit(unitId)) + '</button>') + '</td></tr>';
         }).join('') + '</tbody></table>' : '<div class="kosong">Tidak ditemukan. Buat data guru baru di bawah.</div>';
         UI.$$('[data-daftar]', w).forEach(function (b) {
@@ -162,7 +165,7 @@
   async function renderDetail(el, param) {
     const g = await API.ambil('guru.get', { guru_id: param[0] });
     const y = App.adalah('yayasan');
-    el.innerHTML = '<div class="remah"><a href="#/guru">GTK</a> › Detail</div><div class="kepala-hal"><h2>' + esc(g.nama) + ' ' + UI.pil(g.status) + '</h2>' +
+    el.innerHTML = '<div class="remah"><a href="#/guru">GTK</a> › Detail</div><div class="kepala-hal"><h2>' + esc(g.nama) + ' ' + UI.pil(g.status) + '</h2>' + (g.niy ? '<span class="lencana">NIY ' + esc(g.niy) + '</span>' : '') +
       '<span class="pil ' + (g.kelengkapan.persen >= 100 ? 'hijau' : 'kuning') + '">Profil ' + g.kelengkapan.persen + '% lengkap</span></div>' +
       (!y ? '<div class="peringatan biru">Admin unit hanya dapat melihat profil guru. Perubahan dilakukan oleh guru sendiri (lewat HP) atau admin yayasan.</div>' : '') +
       '<div class="grid-3-1"><div id="panel"></div><div><div class="kartu"><div class="kartu-kepala"><h3>Unit Mengajar</h3></div><div class="kartu-isi" id="units"></div></div>' +

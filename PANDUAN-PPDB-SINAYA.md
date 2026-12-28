@@ -1,4 +1,4 @@
-# PPDB di dalam SINAYA (v2.6.0)
+# PPDB di dalam SINAYA (v2.7.0)
 
 PPDB sekarang menjadi bagian SINAYA: **satu Apps Script, satu spreadsheet, satu situs**.
 
@@ -7,7 +7,7 @@ PPDB sekarang menjadi bagian SINAYA: **satu Apps Script, satu spreadsheet, satu 
 - **Daftar ulang = langsung menjadi siswa SINAYA** di unit tujuannya. Pendaftar dengan NISN atau nama + tanggal lahir yang sama tidak digandakan, dan santri mukim tidak dibuat dobel di MADIN. Berkas KK, ijazah, dan foto ikut tersalin.
 
 ## 1. Backend (Apps Script SINAYA)
-1. Buat berkas baru **`Ppdb`** (File → New → Script) dan tempel isi `Ppdb.gs`.
+1. Buat berkas baru **`Ppdb`** (atau ganti isinya) (File → New → Script) dan tempel isi `Ppdb.gs`.
 2. Ganti isi **`Kode`** dan **`Laporan`** dengan versi baru.
 3. Pastikan **`SinkronPPDB`** sudah terpasang, karena daftar ulang memakai aturan di berkas itu.
 4. Jalankan **`setupAppEnvironment`** sekali. Fungsi ini membuat sheet `PPDB_Pendaftar` dan aman diulang.
@@ -32,6 +32,7 @@ Alamat halaman pendaftaran menjadi: `https://USERNAME.github.io/NAMA-REPO/ppdb.h
 Buka **PPDB → Pengaturan PPDB**:
 - **Tahun ajaran PPDB**. Bawaannya mengikuti TA aktif SINAYA. **Ubah ke tahun santri baru masuk**, misalnya `2027/2028`.
 - Gelombang, tanggal tutup, dan pesan saat ditutup.
+- **RA** sudah tersedia dengan pilihan **Kelas A (4–5 tahun)** dan **Kelas B (5–6 tahun)**, kuota 20 per kelas, khusus Non Mukim. Untuk RA, Akta Kelahiran wajib, ijazah tidak diminta, dan asal TK/PAUD boleh kosong. Ini diatur oleh centang *RA/PAUD* dan pilihan *Pilihan di formulir: Kelas* pada kartu jenjang. Kalau Anda sudah pernah menyimpan pengaturan PPDB sebelumnya, RA muncul otomatis. Bila tidak dipakai, hapus kartu RA lalu simpan.
 - Jenjang & kuota. Kode jenjang harus sama dengan unit di menu Lembaga (SMP, MA, SMK). Jurusan SMK ditulis satu baris per jurusan: `TKJ | Teknik Komputer & Jaringan | 50`.
 - **Alamat bawaan formulir**: provinsi terpilih otomatis adalah **Sumatera Selatan**. Kabupaten bawaan bisa ditambahkan, misalnya OKI. Pendaftar tetap memilih bertingkat: provinsi → kabupaten → kecamatan → desa.
 - Lokasi & jadwal validasi berkas, WhatsApp sekretariat, dan tautan grup WA per jenjang. Grup WA ini ditampilkan kepada pendaftar yang sudah diterima.

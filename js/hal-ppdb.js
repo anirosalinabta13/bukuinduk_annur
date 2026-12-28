@@ -122,11 +122,11 @@
         const l = await API.ambil('ppdb.list', { tahun_ajaran: ta, lengkap: true });
         const rows = l.rows.filter(function (r) { return (!saring.jen || r.jenjang === saring.jen) && (!saring.st || r.status === saring.st); });
         UI.unduhExcel('PPDB_' + ta.replace('/', '-') + '.xlsx', rows.map(function (r) {
-          return { 'No. Registrasi': r.no_reg, 'Tanggal Daftar': r.tanggal_daftar, 'Jenjang': r.jenjang, 'Jurusan': r.jurusan, 'Tinggal': r.kategori === 'MUKIM' ? 'Mukim' : 'Non Mukim',
+          return { 'No. Registrasi': r.no_reg, 'Tanggal Daftar': r.tanggal_daftar, 'Jenjang': r.jenjang, 'Jurusan/Kelas': r.jurusan, 'Tinggal': r.kategori === 'MUKIM' ? 'Mukim' : 'Non Mukim',
             'Nama': r.nama, 'NIK': r.nik, 'NISN': r.nisn, 'Tempat Lahir': r.tempat_lahir, 'Tanggal Lahir': r.tanggal_lahir, 'JK': r.jenis_kelamin,
             'Alamat': [r.alamat_jalan, r.rt ? 'RT ' + r.rt : '', r.rw ? 'RW ' + r.rw : ''].filter(String).join(' '), 'Desa': r.nama_desa, 'Kecamatan': r.nama_kec, 'Kabupaten': r.nama_kab, 'Provinsi': r.nama_prov,
             'Ayah': r.nama_ayah, 'Ibu': r.nama_ibu, 'Pekerjaan': r.pekerjaan_ortu, 'WA Wali': r.no_wa_wali, 'Asal Sekolah': r.asal_sekolah, 'Email': r.email,
-            'KK': r.berkas.kk ? 'Ada' : '-', 'KTP': r.berkas.ktp ? 'Ada' : '-', 'Ijazah/SKL': r.berkas.skl ? 'Ada' : '-', 'Foto': r.berkas.foto ? 'Ada' : '-',
+            'KK': r.berkas.kk ? 'Ada' : '-', 'KTP': r.berkas.ktp ? 'Ada' : '-', 'Ijazah/SKL': r.berkas.skl ? 'Ada' : '-', 'Akta': r.berkas.akta ? 'Ada' : '-', 'Foto': r.berkas.foto ? 'Ada' : '-',
             'Status': r.status, 'Catatan': r.catatan };
         }), null, 'Pendaftar');
       });
@@ -173,7 +173,7 @@
     const alamat = [r.alamat_jalan, r.rt ? 'RT ' + r.rt : '', r.rw ? 'RW ' + r.rw : '', r.nama_desa, r.nama_kec, r.nama_kab, r.nama_prov].filter(String).join(', ');
     const dl = function (pasangan) { return '<dl class="detail">' + pasangan.map(function (p) { return '<dt>' + p[0] + '</dt><dd>' + (p[2] ? p[1] : esc(p[1] || '-')) + '</dd>'; }).join('') + '</dl>'; };
     el.innerHTML =
-      '<div class="kepala-hal"><div><a href="#/ppdb/pendaftar" class="aksi-teks">← Pendaftar</a><h2>' + esc(r.nama) + '</h2><div class="kecil muted">' + esc(r.no_reg) + ' · ' + esc(r.nama_jenjang) + (r.jurusan ? ' ' + esc(r.jurusan) : '') + '</div></div>' + pilSt(r.status) + '</div>' +
+      '<div class="kepala-hal"><div><a href="#/ppdb/pendaftar" class="aksi-teks">← Pendaftar</a><h2>' + esc(r.nama) + '</h2><div class="kecil muted">' + esc(r.no_reg) + ' · ' + esc(r.nama_jenjang) + (r.jurusan ? ' — ' + esc(r.nama_pilihan || r.jurusan) : '') + '</div></div>' + pilSt(r.status) + '</div>' +
       (r.catatan ? '<div class="peringatan ' + (r.status === 'Ditolak' ? 'merah' : 'biru') + '">Catatan: ' + esc(r.catatan) + '</div>' : '') +
       (r.siswa_id ? '<div class="peringatan hijau">Sudah menjadi siswa SINAYA. <a href="#/siswa/detail/' + esc(r.siswa_id) + '">Buka data siswa</a></div>' : '') +
       '<div class="ppdb-tombol">' +
@@ -250,7 +250,9 @@
         UI.field({ nama: 'kuota', label: 'Kuota', tipe: 'number', nilai: j.kuota }) +
         '<label class="ppdb-saklar" style="align-self:end"><input type="checkbox" name="aktif"' + (j.aktif !== false ? ' checked' : '') + '> Tampil di pendaftaran</label>' +
         UI.field({ nama: 'deskripsi', label: 'Deskripsi singkat', nilai: j.deskripsi, penuh: true }) +
-        UI.field({ nama: 'jurusan', label: 'Jurusan (opsional, satu baris: KODE | Nama | kuota)', tipe: 'textarea', penuh: true, nilai: (j.jurusan || []).map(function (x) { return x.kode + ' | ' + x.nama + ' | ' + x.kuota; }).join('\n') }) +
+        UI.field({ nama: 'label_pilihan', label: 'Pilihan di formulir', tipe: 'select', kosong: false, opsi: [['Jurusan', 'Jurusan'], ['Kelas', 'Kelas']], nilai: j.label_pilihan || 'Jurusan' }) +
+        '<label class="ppdb-saklar" style="align-self:end"><input type="checkbox" name="paud"' + (j.paud ? ' checked' : '') + '> RA/PAUD: akta wajib, tanpa ijazah</label>' +
+        UI.field({ nama: 'jurusan', label: 'Jurusan / kelas (opsional, satu baris: KODE | Nama | kuota)', tipe: 'textarea', penuh: true, nilai: (j.jurusan || []).map(function (x) { return x.kode + ' | ' + x.nama + ' | ' + x.kuota; }).join('\n') }) +
         '</div><div class="baris kecil" style="justify-content:space-between;align-items:center">' +
         '<span><label><input type="checkbox" name="k_mukim"' + ((j.kategori || []).indexOf('MUKIM') >= 0 ? ' checked' : '') + '> Mukim</label> &nbsp; <label><input type="checkbox" name="k_non"' + ((j.kategori || []).indexOf('NONMUKIM') >= 0 ? ' checked' : '') + '> Non Mukim</label></span>' +
         '<button type="button" class="btn btn-kecil btn-bahaya" data-hapus>Hapus</button></div></div>');
@@ -265,7 +267,7 @@
         const f = UI.$('#f-atur', el), v = function (n) { return (UI.$('[name=' + n + ']', f) || {}).value || ''; };
         const jenjang = UI.$$('.ppdb-jen', wadah).map(function (b) {
           const g = function (n) { return UI.$('[name=' + n + ']', b); };
-          return { kode: g('kode').value, nama: g('nama').value.trim(), kuota: Number(g('kuota').value) || 0, deskripsi: g('deskripsi').value.trim(), aktif: g('aktif').checked,
+          return { kode: g('kode').value, nama: g('nama').value.trim(), label_pilihan: g('label_pilihan').value, paud: g('paud').checked, kuota: Number(g('kuota').value) || 0, deskripsi: g('deskripsi').value.trim(), aktif: g('aktif').checked,
             kategori: [g('k_mukim').checked ? 'MUKIM' : '', g('k_non').checked ? 'NONMUKIM' : ''].filter(String),
             jurusan: g('jurusan').value.split('\n').map(function (x) { const s = x.split('|').map(function (y) { return y.trim(); }); return { kode: s[0], nama: s[1] || s[0], kuota: Number(s[2]) || 0 }; }).filter(function (x) { return x.kode; }) };
         });
