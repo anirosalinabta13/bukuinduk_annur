@@ -128,7 +128,7 @@
     const unitId = App.perluUnit(el, 'Daftarkan Guru');
     if (!unitId) return;
     el.innerHTML = '<div class="kepala-hal"><h2>Daftarkan Guru ke ' + esc(App.namaUnit(unitId)) + '</h2></div>' +
-      '<div class="kartu"><div class="kartu-kepala"><h3>1. Cari di data yayasan</h3></div><div class="kartu-isi"><div class="baris"><input type="search" id="q" placeholder="Nama, NIY, no. WA, atau email (min. 3 huruf)" style="flex:1"><button class="btn btn-navy" id="cari">Cari</button></div><div id="hasil" class="mt"></div></div></div>' +
+      '<div class="kartu"><div class="kartu-kepala"><h3>1. Cari di data yayasan</h3></div><div class="kartu-isi"><div class="cari-yayasan"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="q" placeholder="Ketik nama, NIY, no. WA, atau email…" autocomplete="off" aria-describedby="q-info"></div><div class="kecil muted mt-s" id="q-info">Hasil muncul otomatis setelah 3 huruf.</div><div id="hasil" class="mt"></div></div></div>' +
       '<div class="kartu"><div class="kartu-kepala"><h3>2. Belum ada? Buat data guru baru</h3></div><form class="kartu-isi form-grid" id="baru">' +
       UI.field({ nama: 'nama_lengkap', label: 'Nama lengkap (tanpa gelar)', wajib: true, penuh: true }) +
       UI.field({ nama: 'jenis_kelamin', label: 'Jenis kelamin', tipe: 'select', wajib: true, opsi: [['L', 'Laki-laki'], ['P', 'Perempuan']] }) +
@@ -136,23 +136,35 @@
       UI.field({ nama: 'niy', label: 'NIY (opsional)', placeholder: 'Nomor Induk Yayasan' }) +
       UI.field({ nama: 'email_google', label: 'Email Google (Gmail)', tipe: 'email', penuh: true, bantuan: 'Guru otomatis bisa masuk aplikasi dengan email ini untuk melengkapi profilnya.' }) +
       '</form><div class="kartu-kaki"><button class="btn btn-utama" id="simpan-baru">Buat & Daftarkan</button></div></div>';
-    async function cari() {
+    let urut = 0, tunda = null;
+    async function cari(segera) {
       const q = UI.$('#q', el).value.trim();
-      const w = UI.$('#hasil', el);
+      const w = UI.$('#hasil', el), info = UI.$('#q-info', el);
+      clearTimeout(tunda);
+      if (q.replace(/\s/g, '').length < 3) { urut++; w.innerHTML = ''; info.textContent = q ? 'Ketik minimal 3 huruf…' : 'Hasil muncul otomatis setelah 3 huruf.'; return; }
+      info.innerHTML = '<span class="putar"></span> Mencari…';
+      const id = ++urut;
+      await new Promise(function (ok) { tunda = setTimeout(ok, segera ? 0 : 200); });
+      if (id !== urut) return;
       try {
         const list = await API.ambil('guru.cari', { q: q });
+        if (id !== urut || !el.isConnected) return;                 // sudah ada ketikan baru
+        info.textContent = list.length ? list.length + (list.length >= 20 ? '+ ' : ' ') + 'guru ditemukan di data yayasan.' : '';
+        const fNama = UI.$('#baru [name=nama_lengkap]', el);
+        if (!list.length && fNama && !fNama.value && !/\d|@/.test(q)) fNama.value = q.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
         w.innerHTML = list.length ? '<table class="tbl"><thead><tr><th>Nama</th><th>L/P</th><th>No. WA</th><th>Unit</th><th></th></tr></thead><tbody>' + list.map(function (g) {
           const sudah = g.units.indexOf(unitId) >= 0;
           return '<tr><td><b>' + esc(g.nama) + '</b>' + (g.niy ? '<div class="kecil muted">NIY ' + esc(g.niy) + '</div>' : '') + '</td><td>' + g.jenis_kelamin + '</td><td class="num">' + esc(g.no_hp) + '</td><td>' + (g.units.map(function (u) { return '<span class="lencana">' + esc(u) + '</span>'; }).join('') || '-') + '</td><td class="kanan">' +
             (sudah ? UI.pil('Sudah terdaftar', 'hijau') : '<button class="btn btn-kecil btn-utama" data-daftar="' + g.guru_id + '">Daftarkan ke ' + esc(App.namaUnit(unitId)) + '</button>') + '</td></tr>';
         }).join('') + '</tbody></table>' : '<div class="kosong">Tidak ditemukan. Buat data guru baru di bawah.</div>';
         UI.$$('[data-daftar]', w).forEach(function (b) {
-          b.addEventListener('click', function () { UI.proses(b, async function () { await API.kirim('guru.daftarkan', { guru_id: b.dataset.daftar, unit_id: unitId }); cari(); }); });
+          b.addEventListener('click', function () { UI.proses(b, async function () { await API.kirim('guru.daftarkan', { guru_id: b.dataset.daftar, unit_id: unitId }); cari(true); }); });
         });
-      } catch (e) { UI.galat(e); }
+      } catch (e) { if (id === urut) { info.textContent = ''; UI.galat(e); } }
     }
-    UI.$('#cari', el).addEventListener('click', cari);
-    UI.$('#q', el).addEventListener('keydown', function (e) { if (e.key === 'Enter') cari(); });
+    UI.$('#q', el).addEventListener('input', function () { cari(false); });
+    UI.$('#q', el).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); cari(true); } });
+    if (window.matchMedia('(min-width: 761px)').matches) setTimeout(function () { const i = UI.$('#q', el); if (i && i.isConnected) i.focus(); }, 60);   // HP: jangan langsung munculkan keyboard
     UI.$('#simpan-baru', el).addEventListener('click', function () {
       const f = UI.$('#baru', el);
       UI.proses(UI.$('#simpan-baru', el), async function () {
