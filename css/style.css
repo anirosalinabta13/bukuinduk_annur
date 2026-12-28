@@ -467,3 +467,22 @@ table.tbl th.angka-sel, table.tbl th.kanan { text-align: right; }
 .panel-aplikasi .pa-kaki { padding: 8px 14px 6px; font-size: 11.5px; color: var(--teks-3); border-top: 1px solid var(--garis); margin-top: 4px; }
 .panel-aplikasi .pa-inisial.oranye { background: var(--oranye); }
 .panel-aplikasi .pa-inisial.hijau { background: #15803D; }
+
+/* ---------- PPDB ---------- */
+.ppdb-harian{display:flex;align-items:flex-end;gap:4px;height:120px;padding-top:6px}
+.ppdb-hari{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.ppdb-hari span{display:block;width:100%;max-width:22px;min-height:2px;background:var(--oranye);border-radius:3px 3px 0 0}
+.ppdb-hari i{font-style:normal;font-size:10px;color:var(--teks-3)}
+.ppdb-kuota{height:8px;background:var(--latar, #eef2ef);border-radius:99px;overflow:hidden;min-width:90px;margin-bottom:3px}
+.ppdb-kuota span{display:block;height:100%;background:linear-gradient(90deg,var(--oranye),var(--emas))}
+.ppdb-aksi{position:sticky;top:8px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--navy);color:#fff;padding:10px 12px;border-radius:8px;margin-bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.ppdb-aksi #jml-pilih{font-weight:600;margin-right:auto}
+.ppdb-tombol{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.ppdb-berkas{display:grid;gap:10px}
+.ppdb-jen{border:1px solid var(--garis);border-radius:8px;padding:12px;margin-bottom:12px;display:grid;gap:10px}
+.ppdb-saklar{display:flex;align-items:center;gap:8px;font-weight:600}
+@media (max-width:760px){
+  .ppdb-aksi{position:fixed;top:auto;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));margin:0;z-index:30}
+  .ppdb-aksi .btn{flex:1 1 40%}
+  .ppdb-tombol .btn{flex:1 1 45%}
+}

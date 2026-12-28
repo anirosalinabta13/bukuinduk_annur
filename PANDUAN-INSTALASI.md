@@ -288,3 +288,6 @@ Syarat: situs dibuka lewat **https** (GitHub Pages dan Vercel sudah otomatis htt
 **Pembaruan:** cukup `git push` seperti biasa. Aplikasi yang terpasang selalu mengambil versi terbaru begitu ada sinyal. Tidak perlu memasang ulang.
 
 **Berkas yang terlibat** (wajib ikut ter-upload, di folder utama sejajar `index.html`): `manifest.webmanifest`, `sw.js`, dan folder `img/`.
+
+## PPDB di SINAYA (v2.6)
+Halaman pendaftaran publik `ppdb.html` dan menu **PPDB** untuk panitia. Langkah pemasangan dan cara pakai ada di `PANDUAN-PPDB-SINAYA.md`.

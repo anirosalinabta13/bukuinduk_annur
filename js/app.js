@@ -3,6 +3,7 @@
  */
 const App = (function () {
   const Y = ['yayasan'], YU = ['yayasan', 'unit'], YUA = ['yayasan', 'unit', 'asrama'], YA = ['yayasan', 'asrama'];
+  const PP = ['yayasan', 'unit', 'panitia'];   // PPDB: yayasan, admin unit jenjang PPDB, panitia
 
   const MENU = [
     { grup: '', item: [['beranda', 'Beranda', YUA]] },
@@ -11,6 +12,7 @@ const App = (function () {
     { grup: 'Peserta Didik', item: [['siswa', 'Daftar Siswa', YUA], ['siswa/tambah', 'Tambah Siswa', YU], ['siswa/import', 'Import Excel', YU], ['siswa/mutasi', 'Mutasi', YU]] },
     { grup: 'GTK', item: [['guru', 'Daftar Guru', YU], ['guru/daftarkan', 'Daftarkan Guru', YU], ['guru/import', 'Import Guru', YU]] },
     { grup: 'Asrama', item: [['asrama', 'Gedung & Kamar', YA], ['asrama/penempatan', 'Penempatan Santri', YA]] },
+    { grup: 'PPDB', ppdb: true, item: [['ppdb', 'Dashboard PPDB', PP], ['ppdb/pendaftar', 'Pendaftar', PP], ['ppdb/pengaturan', 'Pengaturan PPDB', Y]] },
     { grup: 'BAP', item: [['bap/periode', 'Periode BAP', Y], ['bap', { yayasan: 'Verval BAP', unit: 'BAP Unit Saya' }, YU]] },
     { grup: 'Pengaturan', item: [['pengaturan/pengguna', 'Pengguna', Y], ['pengaturan/identitas', 'Identitas & Kop', Y], ['pengaturan/wilayah', 'Wilayah Default', Y], ['pengaturan/log', 'Log Aktivitas', YU]] }
   ];
@@ -21,7 +23,7 @@ const App = (function () {
   const A = {
     boot: null, profil: null,
     state: { ta_id: '', unit_id: '' },
-    Y: Y, YU: YU, YUA: YUA, YA: YA,
+    Y: Y, YU: YU, YUA: YUA, YA: YA, PP: PP,
 
     daftar: function (kunci, def) { halaman[kunci] = def; },
     peran: function () { return A.profil ? A.profil.peran : ''; },
@@ -224,7 +226,7 @@ const App = (function () {
   const filterTersimpan = {};
 
   function ruteDari(hashMentah) {
-    const bawaan = A.peran() === 'guru' ? 'profil' : A.peran() === 'musyrif' ? 'kamar-saya' : 'beranda';
+    const bawaan = A.peran() === 'guru' ? 'profil' : A.peran() === 'musyrif' ? 'kamar-saya' : A.peran() === 'panitia' ? 'ppdb' : 'beranda';
     const hash = String(hashMentah || '').replace(/^#\/?/, '') || bawaan;
     const bag = hash.split('/');
     let kunci = bag[0], param = bag.slice(1);
@@ -351,6 +353,7 @@ const App = (function () {
     // Menu
     let h = '';
     MENU.forEach(function (g) {
+      if (g.ppdb && !(b.ppdb_jenjang || []).length) return;        // modul PPDB belum dipasang / unit ini bukan jenjang PPDB
       const item = g.item.filter(function (i) { return i[2].indexOf(p.peran) >= 0; });
       if (!item.length) return;
       if (g.grup) h += '<div class="grup">' + g.grup + '</div>';
@@ -381,8 +384,9 @@ const App = (function () {
       return '<option value="' + o[0] + '"' + (o[0] === A.state.unit_id ? ' selected' : '') + '>' + UI.esc(o[1]) + '</option>';
     }).join('');
     selUnit.disabled = p.peran !== 'yayasan';
-    UI.$('.pilih-konteks').style.display = p.peran === 'asrama' ? 'none' : '';
-    document.body.classList.toggle('tanpa-konteks', p.peran === 'asrama');
+    const tanpa = p.peran === 'asrama' || p.peran === 'panitia';
+    UI.$('.pilih-konteks').style.display = tanpa ? 'none' : '';
+    document.body.classList.toggle('tanpa-konteks', tanpa);
   }
 
   function tandaiMenu(kunci) {
@@ -398,11 +402,14 @@ const App = (function () {
     guru: '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c.9-4 3.7-6 7-6s6.1 2 7 6"/><path d="M9.5 14.5L12 17l2.5-2.5"/>',
     kamar: '<path d="M3 18V8M3 14h18v4M21 18v-6a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>',
     penempatan: '<path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/><path d="M9 21v-5h6v5M9 8h.01M15 8h.01M9 12h.01M15 12h.01"/>',
+    ppdb: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15h6"/>',
+    pendaftar: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
     lainnya: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
   };
   const NAV_BAWAH = {
     yayasan: [['beranda', 'Beranda', 'beranda'], ['siswa', 'Siswa', 'siswa'], ['rombel', 'Rombel', 'rombel'], ['guru', 'GTK', 'guru']],
     unit: [['beranda', 'Beranda', 'beranda'], ['siswa', 'Siswa', 'siswa'], ['rombel', 'Rombel', 'rombel'], ['guru', 'GTK', 'guru']],
+    panitia: [['ppdb', 'PPDB', 'ppdb'], ['ppdb/pendaftar', 'Pendaftar', 'pendaftar']],
     asrama: [['beranda', 'Beranda', 'beranda'], ['siswa', 'Siswa', 'siswa'], ['asrama', 'Kamar', 'kamar'], ['asrama/penempatan', 'Penempatan', 'penempatan']]
   };
   function bangunNavBawah() {

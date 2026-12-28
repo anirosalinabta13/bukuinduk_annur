@@ -1,7 +1,7 @@
 /* hal-pengaturan.js — Pengguna, Identitas & Kop, Wilayah Default, Log Aktivitas */
 (function () {
   const esc = UI.esc;
-  const PERAN = [['yayasan', 'Admin Yayasan'], ['unit', 'Admin Unit'], ['asrama', 'Pengurus Asrama']];
+  const PERAN = [['yayasan', 'Admin Yayasan'], ['unit', 'Admin Unit'], ['asrama', 'Pengurus Asrama'], ['panitia', 'Panitia PPDB']];
 
   function formPengguna(u) {
     const baru = !u;
@@ -10,9 +10,9 @@
       UI.field({ nama: 'email', label: 'Email Gmail', tipe: 'email', wajib: true, nilai: u.email, readonly: !baru, penuh: true, bantuan: baru ? 'Akun Google yang dipakai untuk masuk.' : 'Email tidak dapat diubah. Nonaktifkan lalu buat akun baru bila perlu.' }) +
       UI.field({ nama: 'nama', label: 'Nama', wajib: true, nilai: u.nama, penuh: true }) +
       UI.field({ nama: 'peran', label: 'Peran', tipe: 'select', wajib: true, kosong: false, opsi: PERAN, nilai: u.peran }) +
-      UI.field({ nama: 'unit_id', label: 'Unit (khusus Admin Unit)', tipe: 'select', opsi: App.unitAktif().map(function (x) { return [x.unit_id, x.nama_singkat]; }), nilai: u.unit_id }) +
+      UI.field({ nama: 'unit_id', label: 'Unit (Admin Unit; Panitia PPDB: kosong = semua jenjang)', tipe: 'select', opsi: App.unitAktif().map(function (x) { return [x.unit_id, x.nama_singkat]; }), nilai: u.unit_id }) +
       UI.field({ nama: 'status', label: 'Status', tipe: 'select', kosong: false, opsi: ['Aktif', 'Nonaktif'], nilai: u.status }) + '</form>');
-    const atur = function () { const p = UI.$('[name=peran]', f).value; UI.$('[name=unit_id]', f).disabled = p !== 'unit'; };
+    const atur = function () { const p = UI.$('[name=peran]', f).value; UI.$('[name=unit_id]', f).disabled = p !== 'unit' && p !== 'panitia'; };
     UI.$('[name=peran]', f).addEventListener('change', atur); atur();
     UI.modal({
       judul: baru ? 'Tambah Pengguna' : 'Ubah Pengguna', isi: f,
