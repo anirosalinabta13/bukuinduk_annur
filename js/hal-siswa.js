@@ -96,6 +96,8 @@
     }
     UI.$$('.saring input, .saring select', el).forEach(function (i) { i.addEventListener(i.tagName === 'INPUT' ? 'input' : 'change', saring); });
     if (param && param[0] === 'belum-lengkap') $f('f-lengkap').value = 'belum';
+    const qAwal = window.CariCepat ? CariCepat.ambilAwal('siswa') : '';
+    if (qAwal) $f('f-cari').value = qAwal;
     saring();
 
     $f('unduh').addEventListener('click', function () {

@@ -486,3 +486,39 @@ table.tbl th.angka-sel, table.tbl th.kanan { text-align: right; }
   .ppdb-aksi .btn{flex:1 1 40%}
   .ppdb-tombol .btn{flex:1 1 45%}
 }
+
+/* ---------- Cari cepat (bilah atas) ---------- */
+.cari-atas { position: relative; display: flex; align-items: center; }
+.cari-atas[hidden] { display: none; }
+.cari-buka { display: none; }
+.cari-kotak { position: relative; width: clamp(200px, 22vw, 320px); }
+.cari-kotak .cari-ikon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--teks-3); pointer-events: none; }
+.cari-kotak input { width: 100%; height: 38px; padding: 0 12px 0 34px; border: 1px solid var(--garis-2); border-radius: 999px; background: var(--abu-muda); font-size: 14px; }
+.cari-kotak input:focus { background: var(--putih); border-color: var(--oranye); outline: none; box-shadow: 0 0 0 3px rgba(21, 128, 61, .15); }
+.cari-kotak input::-webkit-search-cancel-button { cursor: pointer; }
+.cari-tutup { display: none; }
+.cari-hasil { position: absolute; top: calc(100% + 6px); left: 0; width: max(100%, 380px); max-height: min(70vh, 520px); overflow-y: auto; background: var(--putih); border: 1px solid var(--garis); border-radius: var(--r-besar); box-shadow: 0 14px 36px rgba(16, 35, 26, .16); z-index: 70; padding: 6px; }
+.cari-hasil.memuat { opacity: .6; }
+.cari-grup { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--teks-3); padding: 8px 10px 4px; }
+.cari-grup span { font-weight: 600; background: var(--abu-muda); border-radius: 99px; padding: 1px 7px; margin-left: 4px; letter-spacing: 0; }
+.cari-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r); text-decoration: none; color: var(--teks); }
+.cari-item:hover, .cari-item.aktif, .cari-semua:hover, .cari-semua.aktif { background: var(--oranye-muda); }
+.cari-av { flex: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: #fff; background: var(--navy-3); text-transform: uppercase; }
+.cari-av.p { background: #BE185D; } .cari-av.l { background: var(--biru); } .cari-av.g { background: var(--emas-tua); }
+.cari-tx { flex: 1; min-width: 0; }
+.cari-tx b { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cari-tx small { display: block; font-size: 12px; color: var(--teks-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cari-tx mark { background: var(--emas-muda); color: inherit; border-radius: 2px; padding: 0 1px; }
+.cari-semua { display: block; padding: 8px 10px; border-radius: var(--r); font-size: 13px; font-weight: 600; color: var(--oranye); text-decoration: none; }
+.cari-info { padding: 14px 12px; font-size: 14px; color: var(--teks-2); display: flex; align-items: center; gap: 8px; }
+.cari-info.merah { color: var(--merah); }
+/* Layar sempit: ikon kaca pembesar → kotak cari menutupi bilah atas */
+@media (max-width: 1100px) {
+  .cari-buka { display: inline-flex; }
+  .cari-kotak { display: none; }
+  .cari-atas.buka .cari-kotak { display: flex; align-items: center; gap: 8px; position: fixed; top: 0; left: 0; right: 0; width: auto; padding: 10px 12px; padding-top: calc(10px + env(safe-area-inset-top)); background: var(--putih); border-bottom: 1px solid var(--garis); box-shadow: 0 6px 20px rgba(16, 35, 26, .12); z-index: 80; }
+  .cari-atas.buka .cari-kotak .cari-ikon { left: 23px; }
+  .cari-atas.buka .cari-kotak input { flex: 1; height: 44px; font-size: 16px; background: var(--putih); }
+  .cari-atas.buka .cari-tutup { display: inline-flex; flex: none; width: 44px; height: 44px; align-items: center; justify-content: center; border: 0; background: var(--abu-muda); border-radius: 50%; font-size: 16px; color: var(--teks-2); cursor: pointer; }
+  .cari-atas.buka .cari-hasil { position: fixed; top: calc(64px + env(safe-area-inset-top)); left: 8px; right: 8px; width: auto; max-height: calc(100vh - 150px); }
+}

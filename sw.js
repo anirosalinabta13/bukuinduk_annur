@@ -5,10 +5,10 @@
  * - Selalu coba ambil versi terbaru dari internet dulu; salinan simpanan hanya dipakai
  *   bila sedang tidak ada sinyal. Jadi setiap pembaruan (git push) langsung sampai.
  */
-const VERSI = 'sinaya-v7';
+const VERSI = 'sinaya-v8';
 const KERANGKA = ['./', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/config.js', 'js/api.js', 'js/ui.js', 'js/app.js', 'js/hal-beranda.js', 'js/hal-lembaga.js', 'js/hal-rombel.js',
-  'js/hal-siswa.js', 'js/hal-guru.js', 'js/hal-asrama.js', 'js/hal-bap.js', 'js/hal-pengaturan.js', 'js/hal-musyrif.js', 'js/hal-ppdb.js', 'ppdb.html', 'js/ppdb.js',
+  'js/hal-siswa.js', 'js/hal-guru.js', 'js/hal-asrama.js', 'js/hal-bap.js', 'js/hal-pengaturan.js', 'js/hal-musyrif.js', 'js/hal-ppdb.js', 'js/cari.js', 'ppdb.html', 'js/ppdb.js',
   'img/sinaya-96.png', 'img/sinaya-192.png', 'img/sinaya-logo.png', 'img/favicon-32.png'];
 
 self.addEventListener('install', function (e) {

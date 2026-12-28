@@ -364,6 +364,7 @@ const App = (function () {
     });
     UI.$('#menu').innerHTML = h;
     bangunNavBawah();
+    if (window.CariCepat) CariCepat.siapkan(p.peran);
     aturTombolPasang();
     isiKonteks();
     tandaiMenu(halamanAktif);

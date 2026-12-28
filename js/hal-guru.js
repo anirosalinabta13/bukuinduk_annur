@@ -109,6 +109,8 @@
       UI.$('#info', el).textContent = hasil.length + ' guru';
     }
     UI.$$('.saring input, .saring select', el).forEach(function (i) { i.addEventListener('input', saring); });
+    const qAwal = window.CariCepat ? CariCepat.ambilAwal('guru') : '';
+    if (qAwal) { UI.$('#cari', el).value = qAwal; const fs = UI.$('#f-status', el); if (fs) fs.value = ''; }
     saring();
     UI.$('#unduh', el).addEventListener('click', function () {
       UI.unduhExcel('Data_Guru_' + (unitId || 'Yayasan') + '.xlsx', hasil.map(function (g) { return Object.assign({}, g, { unit: g.units.join(', ') }); }),

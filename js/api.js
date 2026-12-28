@@ -112,6 +112,7 @@ const API = (function () {
     const r = await call(action, data, { sesudah: daftar });
     if (r.message && typeof UI !== 'undefined') UI.toast(r.message, 'sukses');
     if (typeof App !== 'undefined' && App.bootDariCache) App.bootDariCache();
+    if (window.CariCepat) CariCepat.lupakan();          // data berubah → hasil cari lama dibuang
     return r.data;
   }
 
