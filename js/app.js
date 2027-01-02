@@ -12,6 +12,7 @@ const App = (function () {
     { grup: 'Peserta Didik', item: [['siswa', 'Daftar Siswa', YUA], ['siswa/tambah', 'Tambah Siswa', YU], ['siswa/import', 'Import Excel', YU], ['siswa/mutasi', 'Mutasi', YU]] },
     { grup: 'GTK', item: [['guru', 'Daftar Guru', YU], ['guru/daftarkan', 'Daftarkan Guru', YU], ['guru/import', 'Import Guru', YU]] },
     { grup: 'Asrama', item: [['asrama', 'Gedung & Kamar', YA], ['asrama/penempatan', 'Penempatan Santri', YA]] },
+    { grup: 'Isian Mandiri', mandiri: true, item: [['mandiri', 'Antrean Isian', YU], ['mandiri/pengaturan', 'Pengaturan', Y]] },
     { grup: 'PPDB', ppdb: true, item: [['ppdb', 'Dashboard PPDB', PP], ['ppdb/pendaftar', 'Pendaftar', PP], ['ppdb/pengaturan', 'Pengaturan PPDB', Y]] },
     { grup: 'BAP', item: [['bap/periode', 'Periode BAP', Y], ['bap', { yayasan: 'Verval BAP', unit: 'BAP Unit Saya' }, YU]] },
     { grup: 'Pengaturan', item: [['pengaturan/pengguna', 'Pengguna', Y], ['pengaturan/identitas', 'Identitas & Kop', Y], ['pengaturan/wilayah', 'Wilayah Default', Y], ['pengaturan/log', 'Log Aktivitas', YU]] }
@@ -353,7 +354,8 @@ const App = (function () {
     // Menu
     let h = '';
     MENU.forEach(function (g) {
-      if (g.ppdb && !(b.ppdb_jenjang || []).length) return;        // modul PPDB belum dipasang / unit ini bukan jenjang PPDB
+      if (g.ppdb && !(b.ppdb_jenjang || []).length) return;
+      if (g.mandiri && p.peran !== 'yayasan' && !(b.mandiri_units || []).length) return;   // unit tanpa input mandiri        // modul PPDB belum dipasang / unit ini bukan jenjang PPDB
       const item = g.item.filter(function (i) { return i[2].indexOf(p.peran) >= 0; });
       if (!item.length) return;
       if (g.grup) h += '<div class="grup">' + g.grup + '</div>';

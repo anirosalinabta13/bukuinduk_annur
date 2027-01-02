@@ -525,3 +525,9 @@ table.tbl th.angka-sel, table.tbl th.kanan { text-align: right; }
 .cari-yayasan { position: relative; }
 .cari-yayasan svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--teks-3); pointer-events: none; }
 .cari-yayasan input { width: 100%; height: 44px; padding-left: 38px; font-size: 15px; }
+
+/* ---------- Isian mandiri ---------- */
+.mandiri-tbl td:first-child { color: var(--teks-2); width: 32%; }
+.mandiri-tbl tbody tr.mandiri-ubah td, .mandiri-tbl tbody tr.mandiri-ubah:nth-child(n) td { background: #FFFBEB; }
+.mandiri-tbl td.mandiri-lama { color: var(--teks-3); text-decoration: line-through; text-decoration-color: rgba(185, 28, 28, .45); }
+.mandiri-tbl.hanya-ubah tr.mandiri-sama { display: none; }

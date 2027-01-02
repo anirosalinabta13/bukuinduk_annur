@@ -140,6 +140,7 @@
       UI.field({ nama: 'nama_ibu', label: 'Nama ibu', nilai: s.nama_ibu }) +
       UI.field({ nama: 'nama_wali', label: 'Nama wali', nilai: s.nama_wali, bantuan: 'Kosongkan bila wali adalah orang tua' }) +
       UI.field({ nama: 'no_hp_wali', label: 'No. HP wali', tipe: 'tel', wajib: true, nilai: s.no_hp_wali, placeholder: '08xxxxxxxxxx' }) +
+      UI.field({ nama: 'no_hp', label: 'No. HP/WA peserta didik (opsional)', tipe: 'tel', nilai: s.no_hp, placeholder: '08xxxxxxxxxx', bantuan: 'Terutama untuk mahasiswa STIQ.' }) +
       '</section>' +
       // Tab 3
       '<section data-sec="alamat" hidden><div class="form-grid" id="alamat-wadah"></div><div class="form-grid mt">' +
@@ -301,7 +302,7 @@
     };
     const isi = {
       pribadi: function () { return dl([['Nama lengkap', s.nama_lengkap], ['NIS', s.nis], ['NISN', s.nisn], ['Jenis kelamin', s.jenis_kelamin === 'P' ? 'Perempuan' : 'Laki-laki'], ['Tempat, tanggal lahir', s.tempat_lahir + ', ' + UI.tgl(s.tanggal_lahir)], ['Tahun masuk', s.tahun_masuk], ['ID sistem', s.siswa_id]]); },
-      ortu: function () { return dl([['Nama ayah', s.nama_ayah], ['Nama ibu', s.nama_ibu], ['Nama wali', s.nama_wali], ['No. HP wali', s.no_hp_wali]]); },
+      ortu: function () { return dl([['Nama ayah', s.nama_ayah], ['Nama ibu', s.nama_ibu], ['Nama wali', s.nama_wali], ['No. HP wali', s.no_hp_wali]].concat(s.no_hp ? [['No. HP/WA peserta didik', s.no_hp]] : [])); },
       alamat: function () { return dl([['Jalan / dusun', s.alamat_jalan], ['RT / RW', (s.rt || '-') + ' / ' + (s.rw || '-')], ['Desa/Kelurahan', s.nama_desa], ['Kecamatan', s.nama_kec], ['Kabupaten/Kota', s.nama_kab], ['Provinsi', s.nama_prov]]); },
       rombel: function () {
         const madin = s.riwayat_rombel.filter(function (r) { return r.status === 'Aktif' && r.unit_id !== s.unit_induk_id; });
